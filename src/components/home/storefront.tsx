@@ -62,6 +62,7 @@ export function Storefront({ offers }: { offers: Offers }) {
           {selection
             ? <Link variant="primary" href={selection.checkoutUrl}>Continue to checkout <span aria-hidden="true">↗</span></Link>
             : <Link variant="primary" href={"/brief?service=" + selected.id}>Request a quote <span aria-hidden="true">↗</span></Link>}
+          <Link variant="ghost" href={"/services/" + selected.id}>Service details</Link>
         </div>
       </>}
     </Dialog>

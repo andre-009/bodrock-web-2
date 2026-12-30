@@ -1,26 +1,70 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../ui";
 
-const steps = [
-  { label: "Capture", title: "Every enquiry starts in one place.", description: "A website form captures the enquiry and structures the contact and project details." },
-  { label: "Qualify", title: "Give each lead a clear next step.", description: "An AI-assisted workflow classifies the enquiry against your criteria before anything moves forward." },
-  { label: "Follow up", title: "Keep the team in the loop.", description: "Qualified enquiries can reach your CRM, create a follow-up draft, or trigger a sales alert." },
-];
+const scenarios = {
+  enquiry: { label: "Sales enquiry", source: "Website contact form", input: "We need an online store and want to know where to start.", recommendation: "Commerce enquiry", action: "Stage a project brief and a reply for the sales team." },
+  support: { label: "Support request", source: "Shared inbox", input: "Our storefront isn’t showing the new product collection.", recommendation: "Storefront support", action: "Stage a technical support ticket and an acknowledgement." },
+};
 
-export function WorkflowSteps() {
-  const [index, setIndex] = useState(0);
-  const step = steps[index];
+type Scenario = keyof typeof scenarios;
+type Phase = "ready" | "analysing" | "review" | "staged";
 
-  return <div className="home-workflow-copy">
-    <div className="home-filters" role="group" aria-label="Workflow steps">
-      {steps.map(({ label }, i) => <Button key={label} variant={i === index ? "secondary" : "ghost"}
-        aria-pressed={i === index} onClick={() => setIndex(i)}>{label}</Button>)}
+export function WorkflowLab() {
+  const [scenario, setScenario] = useState<Scenario>("enquiry");
+  const [phase, setPhase] = useState<Phase>("ready");
+  const current = scenarios[scenario];
+  const classified = phase === "review" || phase === "staged";
+  const status = {
+    ready: "Ready to run",
+    analysing: "Classifying sample",
+    review: "Waiting for your review",
+    staged: "Sample handoff staged",
+  }[phase];
+
+  useEffect(() => {
+    if (phase !== "analysing") return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--duration-story"));
+    const timer = window.setTimeout(() => setPhase("review"), reduced ? 0 : duration || 0);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
+
+  function select(value: Scenario) {
+    setScenario(value);
+    setPhase("ready");
+  }
+
+  return <div className="agency-console" data-phase={phase}>
+    <div className="agency-console-bar">
+      <span className="agency-console-mark" aria-hidden="true"><i /><i /><i /></span>
+      <strong>Enquiry routing</strong>
+      <span className="agency-console-state" role="status">{status}</span>
     </div>
-    <div aria-live="polite" className="home-step">
-      <h3>{step.title}</h3>
-      <p>{step.description}</p>
+    <div className="agency-console-body">
+      <div className="agency-console-input">
+        <div className="agency-scenario" role="group" aria-label="Sample enquiry">
+          {(Object.keys(scenarios) as Scenario[]).map(value => <Button key={value} variant="ghost"
+            aria-pressed={scenario === value} onClick={() => select(value)}>{scenarios[value].label}</Button>)}
+        </div>
+        <p className="home-meta">{current.source}</p>
+        <blockquote>{current.input}</blockquote>
+        <p className="agency-console-note">Interactive sample. No messages or records are created.</p>
+      </div>
+      <ol className="agency-console-pipeline" aria-label="Workflow stages">
+        <li data-state={phase === "ready" ? "current" : "done"}><span>Intake</span><small>Capture the request</small></li>
+        <li data-state={phase === "analysing" ? "current" : classified ? "done" : "waiting"}><span>AI classification</span><small>{classified ? current.recommendation : "Identify the intent"}</small></li>
+        <li data-state={phase === "review" ? "current" : phase === "staged" ? "done" : "waiting"}><span>Human review</span><small>{phase === "staged" ? "Approved in sample" : "Confirm the recommendation"}</small></li>
+        <li data-state={phase === "staged" ? "done" : "waiting"}><span>Handoff</span><small>{phase === "staged" ? "Draft staged" : "Prepare the next step"}</small></li>
+      </ol>
+    </div>
+    <div className="agency-console-footer">
+      <p>{classified ? current.action : "Run a sample to see how an enquiry moves through the workflow."}</p>
+      {phase === "ready" && <Button onClick={() => setPhase("analysing")}>Run sample <span aria-hidden="true">↗</span></Button>}
+      {phase === "analysing" && <Button loading>Running sample</Button>}
+      {phase === "review" && <Button onClick={() => setPhase("staged")}>Approve sample handoff <span aria-hidden="true">↗</span></Button>}
+      {phase === "staged" && <Button variant="secondary" onClick={() => setPhase("ready")}>Reset sample</Button>}
     </div>
   </div>;
 }

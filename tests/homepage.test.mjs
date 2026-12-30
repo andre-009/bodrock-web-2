@@ -26,31 +26,55 @@ const compiledClient = (name) => compile("src/components/home/" + name + ".tsx",
   if (id === "../../content/agency") return agency;
   return require(id);
 });
-const home = compile("src/app/page.tsx", id => {
-  if (id === "next/image") return { default: ({ alt }) => React.createElement("span", { "aria-label": alt }) };
-  if (id === "../components/ui") return ui;
-  if (id === "../components/patterns") return patterns;
-  if (id === "../content/agency") return agency;
-  if (id === "../lib/service-offers") return offers;
-  if (id.startsWith("../components/home/")) return compiledClient(id.split("/").at(-1));
-  if (id.endsWith(".css") || id.endsWith(".webp")) return {};
+const fakeImage = { default: ({ alt }) => React.createElement("span", { "aria-label": alt }) };
+const shell = compile("src/components/agency/shell.tsx", id => {
+  if (id === "../ui") return ui;
+  if (id === "../patterns") return patterns;
+  if (id === "../home/theme-control") return compiledClient("theme-control");
   return require(id);
 });
+const projects = compile("src/components/agency/projects.tsx", id => {
+  if (id === "next/image") return fakeImage;
+  if (id === "../../content/agency") return agency;
+  if (id === "../ui") return ui;
+  return require(id);
+});
+const appModules = id => {
+  if (id === "next/image") return fakeImage;
+  if (id.endsWith("/ui")) return ui;
+  if (id.endsWith("/agency/shell")) return shell;
+  if (id.endsWith("/agency/projects")) return projects;
+  if (id.endsWith("/content/agency")) return agency;
+  if (id.endsWith("/lib/service-offers")) return offers;
+  if (id.includes("/components/home/")) return compiledClient(id.split("/").at(-1));
+  return require(id);
+};
+const home = compile("src/app/page.tsx", appModules);
+const servicesPage = compile("src/app/services/page.tsx", appModules);
 
-test("homepage exposes useful links, the approved agency work and reference artwork", () => {
+test("homepage presents the workflow lab, project proof and dedicated service routes", () => {
   const html = renderToStaticMarkup(React.createElement(home.default));
   for (const id of ["main", "services", "approach", "work", "contact"]) assert.match(html, new RegExp(`id="${id}"`));
   assert.match(html, /Skip to content/);
   assert.match(html, /aria-label="Bodrock Web Design"/);
-  assert.match(html, /https:\/\/melanincircle\.com\//);
+  assert.match(html, /href="\/work\/melanin-circle"/);
+  assert.match(html, /href="https:\/\/bodrock-connect\.vercel\.app\/"/);
   assert.match(html, /mailto:hello@bodrockwebdesign\.com/);
+  assert.match(html, /Run sample/);
+  assert.match(html, /No messages or records are created/);
   assert.match(html, /href="\/brief"/);
-  assert.match(html, /Custom quote/);
-  assert.equal(agency.services.length, 6);
   assert.doesNotMatch(html, /href="#"/);
-  for (const image of ["bodrock-logo.png", "workflow-loop.webp", "automation-workflow.webp", "glass-steps.webp"]) {
+  for (const image of ["bodrock-logo.png", "agency-hero.webp", "bodrock-connect-preview.webp", "glass-steps.webp"]) {
     assert.ok(existsSync("public/images/" + image));
   }
+});
+
+test("services page presents all six packages and defaults to quote requests", () => {
+  const html = renderToStaticMarkup(React.createElement(servicesPage.default));
+  assert.equal(agency.services.length, 6);
+  assert.match(html, /Custom quote/);
+  assert.match(html, /aria-label="Service packages"/);
+  for (const { name } of agency.services) assert.ok(html.includes(name.replaceAll("&", "&amp;")));
 });
 
 test("checkout only activates with an approved service, amount, currency and hosted payment URL", () => {

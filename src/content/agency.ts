@@ -57,7 +57,8 @@ export type Offer = { price: string; checkoutUrl: string };
 export type Offers = Partial<Record<ServiceId, Offer>>;
 
 export const projects = [
-  { name: "Melanin Circle", category: "Community platform", description: "A digital home for the Melanin Circle community.", href: "https://melanincircle.com/", accent: "community" },
-  { name: "HitBay Apparels", category: "Apparel website", description: "A web presence for the HitBay Apparels brand.", href: "https://hitbayapparels.com/", accent: "commerce" },
-  { name: "Inuka Africa", category: "Organisation website", description: "An online home for Inuka Africa and Inuka USA.", href: "https://inuka-africa.org/", alternate: "https://inukausa.org/", accent: "impact" },
+  { slug: "bodrock-connect", name: "Bodrock Connect", category: "Networking platform", description: "A mobile-first networking experience for sharing a profile, downloading a vCard, and presenting branded online and offline QR codes.", href: "https://bodrock-connect.vercel.app/", accent: "connect", highlights: ["Mobile contact profile", "Share and copy actions", "QR exports and offline vCard"] },
+  { slug: "melanin-circle", name: "Melanin Circle", category: "Community platform", description: "A digital home for the Melanin Circle community.", href: "https://melanincircle.com/", accent: "community" },
+  { slug: "hitbay-apparels", name: "HitBay Apparels", category: "Apparel website", description: "A web presence for the HitBay Apparels brand.", href: "https://hitbayapparels.com/", accent: "commerce" },
+  { slug: "inuka-africa", name: "Inuka Africa", category: "Organisation website", description: "An online home for Inuka Africa and Inuka USA.", href: "https://inuka-africa.org/", alternate: "https://inukausa.org/", accent: "impact" },
 ] as const;

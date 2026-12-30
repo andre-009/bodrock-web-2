@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { AgencyShell } from "../../components/agency/shell";
 import { BriefForm } from "../../components/home/brief-form";
 import { Container, Link, Surface } from "../../components/ui";
 import { agencyEmail, services } from "../../content/agency";
-import "../home.css";
+
 
 export const metadata: Metadata = { title: "Project brief", description: "Tell Bodrock Web Design about your next project." };
 
@@ -10,8 +11,8 @@ export default async function Brief({ searchParams }: { searchParams: Promise<{ 
   const params = await searchParams;
   const service = services.find(item => item.id === params.service);
 
-  return <main className="home home-brief">
-    <Container>
+  return <AgencyShell>
+    <Container className="home-brief">
       <Link href="/#contact">← Back to Bodrock</Link>
       <section aria-labelledby="brief-title" className="home-brief-layout">
         <div>
@@ -23,5 +24,5 @@ export default async function Brief({ searchParams }: { searchParams: Promise<{ 
         <Surface><BriefForm initialService={service?.id} /></Surface>
       </section>
     </Container>
-  </main>;
+  </AgencyShell>;
 }

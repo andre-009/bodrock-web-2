@@ -1,30 +1,102 @@
-import type {ReactNode} from "react";
-import {Badge,Container,Grid,Link,Stack,Surface} from "../components/ui";
-import {SiteHeader,SiteFooter} from "../components/patterns";
-import {ThemeControl} from "../components/home/theme-control";
+import Image from "next/image";
+import { Container, Grid, Link } from "../components/ui";
+import { SiteHeader, SiteFooter } from "../components/patterns";
+import { ThemeControl } from "../components/home/theme-control";
+import { Storefront } from "../components/home/storefront";
+import { WorkflowSteps } from "../components/home/workflow";
+import { agencyEmail, projects } from "../content/agency";
+import { approvedOffers } from "../lib/service-offers";
 import "./home.css";
 
-const nav=[{label:"Work",href:"#work"},{label:"Services",href:"#services"},{label:"Approach",href:"#approach"},{label:"Contact",href:"#contact"}];
-const projects=[
-  {number:"01",name:"Forethread",category:"Platform / Digital experience",description:"A focused digital presence for a procurement platform.",href:"https://www.bodrockwebdesign.com.ng/forethread/"},
-  {number:"02",name:"GeriPalMD",category:"Healthcare / Web design",description:"A clearer, more accessible home for virtual healthcare.",href:"https://www.bodrockwebdesign.com.ng/geripalmd/"},
-  {number:"03",name:"Bluewave Flying Services",category:"Aviation / Web design",description:"A digital platform for private aviation and client enquiries.",href:"https://www.bodrockwebdesign.com.ng/bluewave-flying-services-ltd/"},
-];
-const services=[{number:"01",title:"Web design & development",text:"Distinctive, responsive websites shaped around your goals and your audience."},{number:"02",title:"eCommerce",text:"Thoughtful online shopping experiences, from product discovery to checkout."},{number:"03",title:"Digital strategy",text:"Clarity on the message, journey and technology behind your next move."},{number:"04",title:"Mobile experiences",text:"App experiences designed to feel useful, intuitive and ready to grow."}];
-function SectionTitle({index,kicker,title,children}:{index:string;kicker:string;title:string;children?:ReactNode}) {return <div className="home-section-heading"><p className="home-overline"><span>{index}</span> / {kicker}</p><div><h2>{title}</h2>{children && <p>{children}</p>}</div></div>;}
+const navigation = [{ label: "Services", href: "#services" }, { label: "Work", href: "#work" }, { label: "Approach", href: "#approach" }, { label: "Contact", href: "#contact" }];
+
 export default function Home() {
- return <><a className="home-skip" href="#main">Skip to content</a><div id="top" className="home"><Container>
-   <div className="home-topbar"><SiteHeader brandHref="#top" brand={<span className="home-logo" role="img" aria-label="Bodrock Web Design" />} items={nav} /><ThemeControl /></div>
-   <main id="main">
-    <section className="home-hero" aria-labelledby="hero-title"><div className="home-hero-copy"><p className="home-overline"><span>Independent creative studio</span> / Design + technology</p><h1 id="hero-title">Your Vision.<br /><span>Our Code.</span></h1><p className="home-lead">We turn ideas into digital experiences that look considered, work beautifully and move your business forward.</p><div className="home-actions"><Link variant="primary" href="#contact">Start a project <span aria-hidden="true">↗</span></Link><Link variant="secondary" href="#work">Explore our work <span aria-hidden="true">↓</span></Link></div></div>
-      <div className="home-hero-art" aria-hidden="true"><div className="home-art-top"><span>BD / 01</span><span>DESIGN × TECHNOLOGY</span></div><div className="home-art-core"><div className="home-art-orbit"><span>YOUR<br />VISION.</span><strong>OUR<br />CODE.</strong></div></div><div className="home-art-bottom"><span>IDEAS INTO EXPERIENCE</span><span>↗</span></div></div>
-    </section>
-    <div className="home-ticker" aria-label="Bodrock capabilities"><span>Strategy</span><span aria-hidden="true">✦</span><span>Design</span><span aria-hidden="true">✦</span><span>Development</span><span aria-hidden="true">✦</span><span>Digital growth</span></div>
-    <section id="work" className="home-section"><SectionTitle index="01" kicker="Selected work" title="Built with purpose.">A selection of digital experiences created for people, brands and the work they do.</SectionTitle><Grid>{projects.map(project=><article className="home-project bdl-surface" key={project.number}><div className="home-project-visual" aria-hidden="true"><span>{project.number} / SELECTED WORK</span><strong>{project.name}</strong><span>VIEW PROJECT ↗</span></div><div className="home-project-details"><p className="home-meta">{project.category}</p><h3>{project.name}</h3><p>{project.description}</p><Link href={project.href}>Explore project <span aria-hidden="true">↗</span></Link></div></article>)}</Grid></section>
-    <section id="services" className="home-section"><SectionTitle index="02" kicker="What we do" title="From first thought to final detail.">Strategy, design and engineering come together to create experiences with intent.</SectionTitle><div className="home-service-list">{services.map(service=><div className="home-service" key={service.number}><span className="home-meta">{service.number}</span><h3>{service.title}</h3><p>{service.text}</p><span className="home-service-mark" aria-hidden="true">↗</span></div>)}</div></section>
-    <section id="approach" className="home-section"><SectionTitle index="03" kicker="Our approach" title="Thoughtful by design.">The best work starts with a clear understanding of what matters.</SectionTitle><Grid><Surface><Stack><Badge>01 / Discover</Badge><h3>Understand the challenge.</h3><p>We begin with your goals, your audience and the problem worth solving.</p></Stack></Surface><Surface><Stack><Badge>02 / Design</Badge><h3>Make the idea tangible.</h3><p>We shape a clear, cohesive experience around the people who will use it.</p></Stack></Surface><Surface><Stack><Badge>03 / Build</Badge><h3>Bring it to life.</h3><p>We turn the direction into a responsive, considered digital experience.</p></Stack></Surface></Grid></section>
-    <section id="contact" className="home-contact"><div><p className="home-overline"><span>04</span> / Start a conversation</p><h2>Have something<br /><span>in mind?</span></h2><p>Tell us about your idea. Let’s find the right way to bring it to life.</p><Link variant="primary" href="mailto:info@bodrockwebdesign.com.ng?subject=Start%20a%20project">Start a project <span aria-hidden="true">↗</span></Link></div><div className="home-contact-mark" aria-hidden="true">✳</div></section>
-   </main>
-   <SiteFooter brand="Bodrock Web Design · Your Vision. Our Code." items={[{label:"Email",href:"mailto:info@bodrockwebdesign.com.ng"},{label:"Back to top",href:"#top"}]} />
-  </Container></div></>;
+  const offers = approvedOffers(process.env.BODROCK_SERVICE_OFFERS);
+
+  return <>
+    <a className="home-skip" href="#main">Skip to content</a>
+    <div id="top" className="home">
+      <Container>
+        <div className="home-topbar">
+          <SiteHeader brandHref="#top" brand={<span className="home-logo" role="img" aria-label="Bodrock Web Design" />} items={navigation} />
+          <ThemeControl />
+        </div>
+        <main id="main">
+          <section className="home-hero" aria-labelledby="hero-title">
+            <div className="home-hero-copy">
+              <p className="home-overline"><span>Digital agency</span> <span aria-hidden="true">/</span> Design &amp; engineering</p>
+              <h1 id="hero-title">Make work<br /><span>flow.</span></h1>
+              <p className="home-lead">We design and build websites, online stores, mobile apps and automations that help your business grow.</p>
+              <div className="home-actions">
+                <Link variant="primary" href="#services">Explore services <span aria-hidden="true">↗</span></Link>
+                <Link variant="ghost" href="#work">See our work <span aria-hidden="true">↓</span></Link>
+              </div>
+            </div>
+            <div className="home-hero-art">
+              <Image src="/images/workflow-loop.webp" width={1600} height={900} alt="A blue and turquoise glass loop" preload sizes="(min-width: 768px) 53vw, 94vw" />
+            </div>
+          </section>
+
+          <section id="services" className="home-section" aria-labelledby="services-title">
+            <div className="home-section-heading">
+              <p className="home-overline"><span>Services</span></p>
+              <div><h2 id="services-title">Choose what you need.</h2><p>Start with a defined package or tell us about a project that needs a custom scope.</p></div>
+            </div>
+            <Storefront offers={offers} />
+          </section>
+
+          <section id="approach" className="home-section" aria-labelledby="approach-title">
+            <div className="home-section-heading">
+              <p className="home-overline"><span>Our approach</span></p>
+              <div><h2 id="approach-title">From enquiry to action.</h2><p>See how a lead qualification workflow can connect your website, CRM, and follow-up.</p></div>
+            </div>
+            <div className="home-workflow">
+              <Image src="/images/automation-workflow.webp" width={1599} height={909} alt="Example n8n lead workflow connecting enquiry intake, qualification, Google Sheets, Gmail and Slack" sizes="(min-width: 1024px) 55vw, 94vw" />
+              <WorkflowSteps />
+            </div>
+          </section>
+
+          <section id="work" className="home-section" aria-labelledby="work-title">
+            <div className="home-section-heading">
+              <p className="home-overline"><span>Selected work</span></p>
+              <div><h2 id="work-title">Built for real businesses.</h2></div>
+            </div>
+            <Grid className="home-work-grid">
+              {projects.map(project => <article className="home-project bdl-surface" key={project.name}>
+                <div className={"home-project-visual home-project-visual--" + project.accent} aria-hidden="true">
+                  <strong>{project.name}</strong>
+                </div>
+                <div className="home-project-details">
+                  <p className="home-meta">{project.category}</p>
+                  <h3>{project.name}</h3>
+                  <p>{project.description}</p>
+                  <div className="home-project-links">
+                    <Link href={project.href} aria-label={"Visit " + project.name}>Visit website <span aria-hidden="true">↗</span></Link>
+                    {"alternate" in project && <Link href={project.alternate}>Inuka USA <span aria-hidden="true">↗</span></Link>}
+                  </div>
+                </div>
+              </article>)}
+            </Grid>
+          </section>
+
+          <section id="contact" className="home-contact" aria-labelledby="contact-title">
+            <div>
+              <p className="home-overline"><span>Start a conversation</span></p>
+              <h2 id="contact-title">What’s your<br /><span>next move?</span></h2>
+              <p>Show us what you’re working on and where you want to take it.</p>
+              <div className="home-actions">
+                <Link variant="primary" href="/brief">Start a project <span aria-hidden="true">↗</span></Link>
+                <Link variant="ghost" href={"mailto:" + agencyEmail}>Email the studio</Link>
+              </div>
+            </div>
+            <Image src="/images/glass-steps.webp" width={1600} height={900} alt="" sizes="(min-width: 768px) 40vw, 94vw" />
+          </section>
+        </main>
+        <SiteFooter brand="Bodrock Web Design · Your Vision. Our Code." items={[
+          { label: "Bodrock Connect", href: "https://bodrock-connect.vercel.app/" },
+          { label: "Back to top", href: "#top" },
+        ]} />
+      </Container>
+    </div>
+  </>;
 }

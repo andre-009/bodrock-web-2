@@ -20,8 +20,8 @@
   --duration-fast: 140ms;
   --duration-normal: 260ms;
   --duration-story: 560ms;
-  --font-brand-sans: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-brand-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-brand-sans: var(--font-geist-sans, "Geist"), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-brand-mono: var(--font-geist-mono, "Geist Mono"), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 [data-theme="light"] {

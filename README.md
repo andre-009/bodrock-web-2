@@ -5,7 +5,7 @@
 A clean architectural foundation for a premium Next.js agency application. **This is intentionally not the final website design.**
 
 ## Project status
-- Architecture and BDL 1.0 design governance established.
+- Architecture baseline established. BDL 2.0 governs future interface work.
 - No production deployment, domain change or hosting purchase.
 - No authenticated dashboard, CMS or backend service provisioned.
 - CI becomes operational when the npm lockfile is generated and committed by Codex.
@@ -21,9 +21,10 @@ npm run check
 `.env.example` documents nonsecret deployment settings. Copy to `.env.local` when necessary; never commit `.env.local`.
 
 ## Canonical documentation
+- [Master specification](docs/MASTER_SPECIFICATION.md) — business, product, technical, creative and QA governance.
 - `AGENTS.md` — Codex contract.
 - `docs/ARCHITECTURE.md` — product/runtime/repository architecture.
-- `docs/DESIGN_SYSTEM.md` — BDL 1.0 system and component governance.
+- `docs/DESIGN_SYSTEM.md` — BDL 2.0 system and component governance.
 - `src/styles/tokens.css` — actual token values (single source).
 - `docs/DEPLOYMENT.md` — environments, risk gates and no-DNS-change requirement.
 - `docs/decisions/` — records of locked decisions.

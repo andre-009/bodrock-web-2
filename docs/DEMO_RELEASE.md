@@ -8,7 +8,7 @@ The approved “Make work flow” demo is live through GitHub Pages at https://a
 
 ```sh
 node scripts/build-demo.mjs
-node --test tests/demo-release.test.mjs
+node --test scripts/demo-release.test.mjs
 ```
 
 The artifact is `demo-dist/index.html`. It has no Next.js, WordPress, database, or secret dependency. Next.js development stays separate from the published static demo.

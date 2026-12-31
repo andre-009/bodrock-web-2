@@ -19,4 +19,4 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: node scripts/build-demo.mjs
-      - run: node --test tests/demo-release.test.mjs
+      - run: node --test scripts/demo-release.test.mjs

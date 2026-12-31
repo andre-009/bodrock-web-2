@@ -1,0 +1,22 @@
+name: Public demo release checks
+
+on:
+  push:
+    branches: [release/demo-2027]
+  pull_request:
+    branches: [release/demo-2027]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/build-demo.mjs
+      - run: node --test tests/demo-release.test.mjs

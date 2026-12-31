@@ -2,7 +2,7 @@
 
 **Your Vision. Our Code.**
 
-A custom Next.js site for Bodrock Web Design, built on BDL 1.0. The agency preview brings the 2027 glass and workflow concept into the homepage, alongside a six-service catalog, package review, selected work and a project brief.
+A custom Next.js site for Bodrock Web Design, built on BDL 2.0. The agency preview brings the 2027 glass and workflow concept into the homepage, alongside a six-service catalog, package review, selected work and a project brief.
 
 Quote requests prepare an email draft for the visitor to send. Fixed-price services can open an approved hosted checkout. See [the service catalog and checkout configuration](docs/HOMEPAGE_CONTENT.md).
 
@@ -17,9 +17,10 @@ npm run check
 `.env.example` documents nonsecret deployment settings. Copy to `.env.local` when necessary; never commit `.env.local`.
 
 ## Canonical documentation
+- [Master specification](docs/MASTER_SPECIFICATION.md) — business, product, technical, creative and QA governance.
 - `AGENTS.md` — Codex contract.
 - `docs/ARCHITECTURE.md` — product/runtime/repository architecture.
-- `docs/DESIGN_SYSTEM.md` — BDL 1.0 system and component governance.
+- `docs/DESIGN_SYSTEM.md` — BDL 2.0 system and component governance.
 - `src/styles/tokens.css` — actual token values (single source).
 - `docs/DEPLOYMENT.md` — environments, risk gates and no-DNS-change requirement.
 - `docs/decisions/` — records of locked decisions.

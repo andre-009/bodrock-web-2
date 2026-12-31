@@ -1,10 +1,10 @@
 # Bodrock 2027 demo release
 
-The approved “Make work flow” demo is live through GitHub Pages at https://andre-009.github.io/bodrock-web-2/. Its source is `preview-2027-automation:/docs` at commit `3fe23fc6181cbda70ae743809642c1292cebb22c`. The served HTML matched SHA-256 `c56926ec53c8ada47591c422754c48bfa318e7637813d1e62ae811c98f6228e1`. Leave the Pages source in place as an independent release and fallback.
+The approved “Make work flow” demo is live through GitHub Pages at https://andre-009.github.io/bodrock-web-2/. Its source is `preview-2027-automation:/docs`. The initial verified snapshot was commit `3fe23fc6181cbda70ae743809642c1292cebb22c`. The initial served HTML matched SHA-256 `c56926ec53c8ada47591c422754c48bfa318e7637813d1e62ae811c98f6228e1`. Leave the Pages source in place as an independent release and fallback.
 
 ## Isolated build
 
-`release/demo-2027` preserves that demo and packages only `docs/index.html`. It retains the approved inline logo, artwork and interactive evidence tabs. The recorded workflow uses sample data. The enquiry form simulates its result locally and the deployment policy blocks form submissions and network connections. The demo is public by intent and requests exclusion from search indexes.
+`release/demo-2027` preserves that demo and packages only `docs/index.html`. It uses the approved blue-and-turquoise logo in both placements and retains the artwork and interactive evidence tabs. The recorded workflow uses sample data. The enquiry form simulates its result locally and the deployment policy blocks form submissions and network connections. The demo is public by intent and requests exclusion from search indexes.
 
 ```sh
 node scripts/build-demo.mjs

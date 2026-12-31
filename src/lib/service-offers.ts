@@ -13,8 +13,8 @@ function hostedCheckout(value: unknown) {
   } catch { return; }
 }
 
-export function approvedOffers(configuration: string | undefined): Offers {
-  if (!configuration) return {};
+export function approvedOffers(configuration: string | undefined, siteEnvironment: string | undefined): Offers {
+  if (siteEnvironment !== "production" || !configuration) return {};
   let data: Record<string, unknown>;
   try {
     const decoded: unknown = JSON.parse(configuration);

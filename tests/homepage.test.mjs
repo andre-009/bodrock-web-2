@@ -78,11 +78,14 @@ test("services page presents all six packages and defaults to quote requests", (
 });
 
 test("checkout only activates with an approved service, amount, currency and hosted payment URL", () => {
-  assert.deepEqual(offers.approvedOffers(undefined), {});
-  assert.deepEqual(offers.approvedOffers("malformed"), {});
+  assert.deepEqual(offers.approvedOffers(undefined, "production"), {});
+  assert.deepEqual(offers.approvedOffers("malformed", "production"), {});
   const link = "https://buy.stripe.com/test_example";
   const config = (entry) => JSON.stringify({ "corporate-website": entry, "unlisted-service": entry });
-  const result = offers.approvedOffers(config({ amount: 400, currency: "USD", checkoutUrl: link }));
+  const result = offers.approvedOffers(config({ amount: 400, currency: "USD", checkoutUrl: link }), "production");
+  for (const environment of [undefined, "development", "preview"]) {
+    assert.deepEqual(offers.approvedOffers(config({ amount: 400, currency: "USD", checkoutUrl: link }), environment), {});
+  }
   assert.deepEqual(Object.keys(result), ["corporate-website"]);
   assert.equal(result["corporate-website"].checkoutUrl, link);
   assert.match(result["corporate-website"].price, /USD\s+400\.00/);
@@ -92,5 +95,5 @@ test("checkout only activates with an approved service, amount, currency and hos
     { amount: 400, currency: "USD", checkoutUrl: "https://buy.stripe.com.example.test/fake" },
     { amount: 400, currency: "USD", checkoutUrl: "https://name:secret@buy.stripe.com/test" },
     { amount: 400, currency: "USD", checkoutUrl: "http://buy.stripe.com/test" },
-  ]) assert.deepEqual(offers.approvedOffers(config(entry)), {});
+  ]) assert.deepEqual(offers.approvedOffers(config(entry), "production"), {});
 });

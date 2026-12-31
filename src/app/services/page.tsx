@@ -20,7 +20,7 @@ export default function Services() {
           sizes="(min-width: 768px) 47vw, 94vw" />
       </header>
       <section aria-label="Service packages" className="agency-route-section">
-        <Storefront offers={approvedOffers(process.env.BODROCK_SERVICE_OFFERS)} />
+        <Storefront offers={approvedOffers(process.env.BODROCK_SERVICE_OFFERS, process.env.SITE_ENV)} />
       </section>
       <div className="home-actions"><Link variant="secondary" href="/brief">Discuss a custom project <span aria-hidden="true">↗</span></Link></div>
     </Container>

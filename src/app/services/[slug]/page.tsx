@@ -22,7 +22,7 @@ export default async function ServicePage({ params }: Props) {
   const { slug } = await params;
   const service = services.find(item => item.id === slug);
   if (!service) notFound();
-  const offer = approvedOffers(process.env.BODROCK_SERVICE_OFFERS)[service.id];
+  const offer = approvedOffers(process.env.BODROCK_SERVICE_OFFERS, process.env.SITE_ENV)[service.id];
 
   return <AgencyShell>
     <Container>

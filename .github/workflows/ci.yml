@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/staging/bodrock-workspace' }}
 
 jobs:
   validate:
@@ -71,6 +71,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Build the staging Worker without deployment credentials
+        run: npm run build:workers
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.BODROCK_STAGING_URL }}
+          SITE_ENV: staging
+          ALLOW_INDEXING: 'false'
       - name: Verify and deploy the protected staging Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -80,14 +86,10 @@ jobs:
           CLOUDFLARE_ACCESS_HOST: ${{ vars.CLOUDFLARE_ACCESS_HOST }}
           BODROCK_STAGING_OWNER_EMAIL: ${{ secrets.BODROCK_STAGING_OWNER_EMAIL }}
           BODROCK_STAGING_URL: ${{ vars.BODROCK_STAGING_URL }}
-          NEXT_PUBLIC_SITE_URL: ${{ vars.BODROCK_STAGING_URL }}
-          SITE_ENV: staging
-          ALLOW_INDEXING: 'false'
         run: |
           set -euo pipefail
           node scripts/check-staging-protection.mjs preflight
           node scripts/check-staging-protection.mjs anonymous
-          npm run build:workers
           npm exec -- wrangler deploy
           node scripts/check-staging-protection.mjs preflight
           node scripts/check-staging-protection.mjs anonymous

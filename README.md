@@ -19,6 +19,7 @@ npm run test:browser
 `.env.example` documents nonsecret deployment settings. Copy to `.env.local` when necessary; never commit `.env.local`.
 
 ## Canonical documentation
+- [Workspace development and testing](docs/WORKSPACE.md).
 - [Master specification](docs/MASTER_SPECIFICATION.md) — business, product, technical, creative and QA governance.
 - `AGENTS.md` — Codex contract.
 - `docs/ARCHITECTURE.md` — product/runtime/repository architecture.

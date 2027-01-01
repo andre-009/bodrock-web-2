@@ -15,15 +15,20 @@
     "guard:tokens": "node scripts/check-design-system.mjs",
     "test": "node --test tests/*.test.mjs",
     "check": "npm run guard:tokens && npm run lint && npm run typecheck && npm run test && npm run build",
-    "test:browser": "node qa/phase-one.mjs"
+    "test:browser": "node qa/phase-one.mjs",
+    "workspace:types": "node scripts/workspace-schema.mjs --types",
+    "test:workspace-browser": "node qa/workspace.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
     "geist": "1.10.0",
     "next": "16.4.5",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@tailwindcss/postcss": "4.3.4",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.0",

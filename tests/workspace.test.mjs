@@ -76,8 +76,75 @@ test("Workspace isolates clients and protects development release in PostgreSQL"
     await query("select authorize_workspace_release($1)",pA);
     assert.equal((await query("select count(*)::int as count from release_requests where project_id=$1",pA)).rows[0].count,1);
     assert.equal((await query("select count(*)::int as count from audit_logs where table_name='release_requests'")).rows[0].count,1);
+    await query("insert into documents(project_id,title,object_name,handover_only) values($1,'Handover notes',$2,true)",pA,pA+"/handover.pdf");
+    await role(a);
+    assert.equal((await query("select title from documents where handover_only")).rows[0].title,"Handover notes");
+    await db.exec("reset role");
+    await query("update payments set refunded_minor=1 where invoice_id=$1",final);
+    await role(a);
+    assert.equal((await query("select title from documents where handover_only")).rows.length,0);
     await db.exec("reset role; set role anon");
     await assert.rejects(()=>query("select * from projects"));
     await assert.rejects(()=>query("select workspace_access()"));
+  } finally { await db.close(); }
+});
+
+test("Phase Three records client consent, invoices accepted changes and reconciles test payments once",async()=>{
+  const db=await migrationDatabase();
+  const uuid=n=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
+  const [admin,client,other,org,project,agreement,change,invoice]=Array.from({length:8},(_,i)=>uuid(100+i));
+  const query=(sql,...args)=>db.query(sql,args);
+  const role=async(sub,aal="aal1")=>{
+    await db.exec("reset role");
+    await query("select set_config('request.jwt.claims',$1,false)",JSON.stringify({sub,aal,is_anonymous:false}));
+    await db.exec("set role authenticated");
+  };
+  try {
+    await query("insert into auth.users(id) values($1),($2),($3)",admin,client,other);
+    await query("insert into workspace_private.administrators(user_id) values($1)",admin);
+    await query("insert into organizations(id,name) values($1,'Sample client')",org);
+    await query("insert into memberships(organization_id,user_id) values($1,$2)",org,client);
+    await query("insert into projects(id,organization_id,name) values($1,$2,'Sample project')",project,org);
+    await query("insert into agreements(id,project_id,title,terms) values($1,$2,'Sample terms','A sample scope.')",agreement,project);
+    await query("insert into invoices(id,project_id,reference,category,currency,is_test,amount_minor,due_on) values($1,$2,'SAMPLE','deposit','NGN',true,12000,current_date-1)",invoice,project);
+    await role(other);
+    await assert.rejects(()=>query("select sign_workspace_agreement($1,'Unrelated client')",agreement));
+    await assert.rejects(()=>query("select begin_workspace_checkout($1,'stripe')",invoice));
+    await role(admin,"aal2");
+    await assert.rejects(()=>query("update agreements set signed_at=now() where id=$1",agreement));
+    await query("select set_workspace_pause($1,'Waiting for content')",project);
+    await query("select set_workspace_pause($1,null)",project);
+    await role(client);
+    await query("select sign_workspace_agreement($1,'Client reviewer')",agreement);
+    assert.deepEqual((await query("select signer_name,signed_by from agreements where id=$1",agreement)).rows,
+      [{signer_name:"Client reviewer",signed_by:client}]);
+    await assert.rejects(()=>query("select sign_workspace_agreement($1,'Other signer')",agreement));
+    await assert.rejects(()=>query("select queue_workspace_reminders()"));
+    await db.exec("reset role");
+    await query("insert into change_requests(id,project_id,author_id,kind,body) values($1,$2,$3,'change','Add a report')",change,project,client);
+    await role(admin,"aal2");
+    await query("select quote_workspace_change($1,2500,current_date+7)",change);
+    await role(client);
+    await assert.rejects(()=>query("select accept_workspace_change($1,1,current_date+7)",change));
+    await query("select accept_workspace_change($1,2500,current_date+7)",change);
+    await assert.rejects(()=>query("select accept_workspace_change($1,2500,current_date+7)",change));
+    assert.equal((await query("select amount_minor from invoices where change_id=$1",change)).rows[0].amount_minor,2500);
+    const {attempt}=(await query("select * from begin_workspace_checkout($1,'stripe')",invoice)).rows[0];
+    assert.equal((await query("select * from begin_workspace_checkout($1,'stripe')",invoice)).rows[0].attempt,attempt);
+    await assert.rejects(()=>query("select begin_workspace_checkout($1,'paystack')",invoice));
+    const reconcile=(event,amount,refund=0)=>query("select reconcile_workspace_payment('stripe',$1,'settled',$2,'pi_test',$3,'NGN',$4,now()) as status",event,attempt,amount,refund);
+    await assert.rejects(()=>reconcile("not-authorized",12000));
+    await db.exec("reset role; set role service_role");
+    assert.equal((await query("select queue_workspace_reminders() as sent")).rows[0].sent,1);
+    assert.equal((await query("select queue_workspace_reminders() as sent")).rows[0].sent,0);
+    assert.equal((await reconcile("wrong-amount",1)).rows[0].status,"mismatch");
+    assert.equal((await reconcile("settled",12000)).rows[0].status,"reconciled");
+    assert.equal((await reconcile("settled",12000)).rows[0].status,"duplicate");
+    assert.equal((await reconcile("refund",12000,2000)).rows[0].status,"reconciled");
+    assert.equal((await reconcile("old-event",12000)).rows[0].status,"reconciled");
+    await role(client);
+    const payments=(await query("select refunded_minor from payments where invoice_id=$1",invoice)).rows;
+    assert.deepEqual(payments,[{refunded_minor:2000}]);
+    assert.equal((await query("select deposit from workspace_release_checklist($1)",project)).rows[0].deposit,false);
   } finally { await db.close(); }
 });

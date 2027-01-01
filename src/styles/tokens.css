@@ -1,4 +1,4 @@
-/* BDL 1.0: canonical theme values. Do not duplicate in component CSS/TSX. */
+/* BDL 2.0: canonical theme values. Do not duplicate in component CSS/TSX. */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
@@ -65,4 +65,10 @@
   --type-section: clamp(2rem, 4vw, 4rem);
   --type-card: clamp(1.25rem, 2vw, 1.75rem);
   --type-lead: clamp(1rem, 1.5vw, 1.25rem);
+}
+
+/* BDL 2.0 compositions use the existing palette and a tighter editorial scale. */
+:root {
+  --type-studio-hero: clamp(2.5rem, 5.5vw, 5.55rem);
+  --type-studio-section: clamp(1.8rem, 3.4vw, 3.5rem);
 }

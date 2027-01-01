@@ -46,3 +46,7 @@ Secrets in managed environments only; MFA; least privilege; authenticated backen
 
 ## Explicit unknowns
 GlobalHosting247 full Node runtime support, authoritative DNS provider, effective mail dependency, backups, planned traffic, budget, hosting SLA, CMS needs, portal requirements, CMS/model vendor and eventual domain cutover timing. Unknowns do not block local architecture work.
+
+## Approved application roadmap
+
+[ADR 0006](decisions/0006-application-phases-and-release-governance.md) records the accepted architecture, the integration boundaries and the phased Workspace and release governance.

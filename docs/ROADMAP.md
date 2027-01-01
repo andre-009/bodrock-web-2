@@ -1,37 +1,22 @@
-# Bodrock 2.0 — Controlled Engineering Roadmap
+# Bodrock 2.0 implementation roadmap
 
-## Gate 0A: BDL 2.0 governance
+## Phase 1 — Foundation and public homepage
 
-- Establish and review the [master specification](MASTER_SPECIFICATION.md) and [requirements traceability](REQUIREMENTS_TRACEABILITY_MATRIX.md).
-- Carry approved brand assets, app behavior and canonical token definitions into later scoped phases.
-- Apply the [component admission process](BODROCK-UI-COMPONENT-REGISTRY.md) and [QA plan](QA_PLAN.md) to every implementation gate below. Submit the completed [visual checklist](BODROCK-VISUAL-QA-CHECKLIST.md) before requesting phase approval.
+- Reconcile the application in PR #7 with the BDL 2.0 governance in PR #8.
+- Implement the approved desktop and mobile homepage, original symbol, two themes, reusable patterns, glass artwork, Workflow Lab, portfolio, Workspace introduction, enquiry and footer.
+- Preserve the working service, work and brief routes, and the existing guard on hosted checkout configuration.
+- Verify the production build, approved browser matrix, accessibility, interactions, performance and visual QA. Obtain design acceptance before starting Phase 2.
 
-## Gate 0: Foundation
-- [ ] Create **new private** GitHub repository `andre-009/bodrock-web-2`.
-- [x] Define app architecture, BDL 1.0 and Codex instruction contract.
-- [x] Prepare Next.js baseline scaffolding and governance scripts.
-- [ ] With authenticated, network-capable Codex: install dependencies and commit generated `package-lock.json`.
-- [ ] Confirm `npm run check` green in local/CI environment.
-- [ ] Turn on repository protection, MFA and security controls where available.
-- [ ] Record project plan and deployment constraints in repository.
+## Phase 2 — Workspace foundation
 
-## Gate 1: Design system implementation
-- [ ] Implement documented token-based primitives with accessible Storybook/equivalent preview and component tests.
-- [ ] Lock core UI patterns (navigation, surfaces, buttons, forms, motion, section grid).
-- [ ] Capture the six-width, two-theme baseline, then verify keyboard, touch, state coverage, reduced motion and performance before page work.
+After Phase 1 acceptance, implement Supabase PostgreSQL migrations, Auth and private Storage. Define administrator and client roles, scoped Row Level Security and server-side permission checks. Build Workspace navigation and the dashboard for projects, clients, agreements, invoices, milestones, approvals, notifications and audit logs. Read every metric from authorized records and handle empty and restricted views. The supplied Workspace concept governs visual structure and hierarchy.
 
-## Gate 2: Marketing application
-- [ ] Compose pages from BDL 2.0-governed modules with a clear primary focus, original editorial treatment, genuine proof and an effective path to the next action.
-- [ ] Typed case studies, services, studio, insights, contact and project brief.
-- [ ] Core Web Vitals and SEO audits with real content and test devices.
+## Phase 3 — Revenue and release governance
 
-## Gate 3: Optional client platform
-- [ ] Written product requirements, auth model, permission matrix and data retention.
-- [ ] Choose backend/platform only after requirements and commercial assessment.
-- [ ] Build authorization, activity audit, tests, security controls and observability. Use real metrics and functioning actions with a clear information hierarchy.
+Implement invoice generation and milestone-based schedules, Stripe and Paystack verification, client acceptance, timeline, reminders and change requests. Make agreement, deposit, milestones, acceptance, final payment clearance and authorized release auditable. The release action must check verified payment and acceptance server-side. This governs release of Bodrock-controlled deliverables. Active client-owned websites remain under client control.
 
-## Gate 4: Launch
-- [ ] Separate hosting selection and cost approval.
-- [ ] Complete implementation and release QA evidence, then rehearse rollback.
-- [ ] Verified DNS/mail, backups, SSL and site migration strategy.
-- [ ] Explicit production authorization.
+## Subsequent phases
+
+Add AI Lab integrations using OpenAI and n8n, automated lead qualification, AI Concierge, service marketplace, digital products, subscriptions, analytics, security hardening and launch readiness. Keep privileged operations server-side. Require explicit production authorization and separate hosting, commercial, rollback and operational readiness checks.
+
+The maintenance site remains a separate GlobalHosting247 deployment. GitHub Pages serves the independent legacy demo.

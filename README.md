@@ -2,7 +2,7 @@
 
 **Your Vision. Our Code.**
 
-A custom Next.js site for Bodrock Web Design, built on BDL 2.0. The agency preview brings the 2027 glass and workflow concept into the homepage, alongside a six-service catalog, package review, selected work and a project brief.
+A custom Next.js site for Bodrock Web Design, built on BDL 2.0. Phase 1 implements the approved glass homepage, interactive Workflow Lab, selected work, Workspace introduction, a six-service catalog and a project brief.
 
 Quote requests prepare an email draft for the visitor to send. Fixed-price services can open an approved hosted checkout. See [the service catalog and checkout configuration](docs/HOMEPAGE_CONTENT.md).
 
@@ -12,6 +12,8 @@ nvm use                 # or install Node.js 24 by your normal version manager
 npm ci
 npm run dev
 npm run check
+npm exec -- playwright install chromium
+npm run test:browser
 ```
 
 `.env.example` documents nonsecret deployment settings. Copy to `.env.local` when necessary; never commit `.env.local`.

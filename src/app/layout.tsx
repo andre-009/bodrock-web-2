@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="dark" className={GeistSans.variable + " " + GeistMono.variable} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={GeistSans.variable + " " + GeistMono.variable} suppressHydrationWarning>
       <body className="min-h-svh antialiased">
-        <Script id="bodrock-theme" strategy="beforeInteractive">{`try { if (localStorage.getItem("bodrock-theme") === "light") document.documentElement.dataset.theme = "light"; } catch {}`}</Script>
+        <Script id="bodrock-theme" strategy="beforeInteractive">{`try { const saved = localStorage.getItem("bodrock-theme"); document.documentElement.dataset.theme = saved === "dark" || saved === "light" ? saved : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch {}`}</Script>
         {children}
       </body>
     </html>

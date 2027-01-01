@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The Worker serves the existing optimized static artwork without a paid Images binding.
+  images: { unoptimized: process.env.BODROCK_WORKERS_BUILD === "true" },
   experimental: { serverActions: { bodySizeLimit: "2mb" } },
   async headers() {
     return [

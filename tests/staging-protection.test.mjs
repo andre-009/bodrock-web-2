@@ -1,44 +1,54 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assertStagingProject, verifiedVercelOrigin, verifyAnonymous } from "../scripts/check-staging-protection.mjs";
+import { assertOwnerPolicy, verifiedStagingOrigin, verifyAnonymous } from "../scripts/check-staging-protection.mjs";
+import { isStagingOwner } from "../cloudflare/staging-access.mjs";
 
-const origin = "https://bodrock-workspace-staging.vercel.app";
-const fixture = () => ({
-  project: { name:"bodrock-workspace-staging", ssoProtection:{ deploymentType:"all" } },
-  team:{ billing:{plan:"pro"} }, members:[{role:"OWNER",uid:"test-owner"}],
-  ownerId:"test-owner", origin, domains:[{name:new URL(origin).hostname}],
-  envs:["WORKSPACE_SUPABASE_URL","WORKSPACE_SUPABASE_PUBLISHABLE_KEY","WORKSPACE_SUPABASE_SECRET_KEY","WORKSPACE_SITE_URL"].map(key=>({key,target:["production"]})),
+const origin = "https://bodrock-workspace-staging.example.workers.dev";
+const team = "example.cloudflareaccess.com";
+const ownerEmail = "owner@example.invalid";
+const workerId = "test-worker";
+
+test("only a native Access identity for the owner can reach the app on its stable origin", async () => {
+  const request = new Request(origin, { headers: { "Cf-Access-Authenticated-User-Email": ownerEmail } });
+  const env = { BODROCK_STAGING_OWNER_EMAIL: ownerEmail, WORKSPACE_SITE_URL: origin };
+  const access = email => ({ access: { getIdentity: async () => ({ email }) } });
+
+  assert.equal(await isStagingOwner(request, env, {}), false);
+  assert.equal(await isStagingOwner(request, {}, access(ownerEmail)), false);
+  assert.equal(await isStagingOwner(request, env, access("other@example.invalid")), false);
+  assert.equal(await isStagingOwner(new Request("https://preview.example.workers.dev"), env, access(ownerEmail)), false);
+  assert.equal(await isStagingOwner(request, env, access(ownerEmail)), true);
 });
 
-test("staging rejects the wrong owner, Hobby plan, disabled protection and extra domains",()=>{
-  assert.doesNotThrow(()=>assertStagingProject(fixture()));
-  const plans = fixture(); plans.team.billing.plan="hobby";
-  assert.throws(()=>assertStagingProject(plans),/business staging/);
-  const owners = fixture(); owners.members.push({role:"MEMBER",uid:"other"});
-  assert.throws(()=>assertStagingProject(owners),/confirmed owner/);
-  const protection = fixture(); protection.project.ssoProtection.deploymentType="all_except_custom_domains";
-  assert.throws(()=>assertStagingProject(protection),/All Deployments/);
-  const domains = fixture(); domains.domains.push({name:"bodrockwebdesign.com"});
-  assert.throws(()=>assertStagingProject(domains),/dedicated staging alias/);
-  const bypass = fixture(); bypass.project.protectionBypass={ test:"credential" };
-  assert.throws(()=>assertStagingProject(bypass),/bypasses/);
-  const incomplete = fixture(); incomplete.envs.pop();
-  assert.throws(()=>assertStagingProject(incomplete),/WORKSPACE_SITE_URL/);
+test("the release preflight requires one owner and a Worker-wide policy", () => {
+  const worker = { name: "bodrock-workspace-staging", id: workerId };
+  const destination = { type: "worker", worker_id: workerId };
+  const app = { type: "self_hosted", destinations: [destination] };
+  const policy = { decision: "allow", include: [{ email: { email: ownerEmail } }] };
+  const input = { worker, app, policies: [policy], workerId, ownerEmail };
+
+  assert.doesNotThrow(() => assertOwnerPolicy(input));
+  assert.throws(() => assertOwnerPolicy({ ...input, policies: [policy, policy] }), /exactly one/);
+  assert.throws(() => assertOwnerPolicy({ ...input, ownerEmail: "other@example.invalid" }), /exactly one/);
+  assert.throws(() => assertOwnerPolicy({
+    ...input, app: { ...app, destinations: [{ ...destination, type: "preview_worker" }] },
+  }), /all traffic/);
 });
 
-test("staging only accepts a Vercel HTTPS origin and denies every required path",async()=>{
-  assert.equal(verifiedVercelOrigin(origin),origin);
-  for (const url of ["http://stage.vercel.app","https://vercel.app.example.org","https://x.vercel.app/workspace","https://x.vercel.app/?bypass=value"]) {
-    assert.throws(()=>verifiedVercelOrigin(url));
+test("the deployed app and its assets must all require Access sign-in", async () => {
+  assert.equal(verifiedStagingOrigin(origin), origin);
+  for (const value of [origin + "/workspace", origin + "?access=bypass",
+    "https://wrong.example.workers.dev", "https://bodrock-workspace-staging.example.workers.dev.evil.invalid"]) {
+    assert.throws(() => verifiedStagingOrigin(value));
   }
   const visited = [];
-  await verifyAnonymous(origin,async (url,options)=>{
-    assert.equal(options.redirect,"manual");
+  const challenge = () => Response.redirect(`https://${team}/cdn-cgi/access/login/test`, 302);
+  await verifyAnonymous(origin, team, async url => {
     visited.push(new URL(url).pathname);
-    return new Response(null,{status:401});
+    return challenge();
   });
-  assert.deepEqual(visited,["/","/workspace/login","/workspace/admin","/workspace/client","/images/bodrock-symbol.png"]);
-  await assert.rejects(verifyAnonymous(origin,async url=>new Response(null,{
-    status:url.endsWith("/workspace/client") ? 200 : 401,
-  })),/did not deny \/workspace\/client/);
+  assert.equal(visited.length, 6);
+  assert.ok(visited.includes("/images/bodrock-symbol.png"));
+  await assert.rejects(verifyAnonymous(origin, team, async url =>
+    url.endsWith("/workspace/client") ? new Response(null) : challenge()), /workspace\/client/);
 });

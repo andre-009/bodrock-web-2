@@ -17,28 +17,32 @@
     "check": "npm run guard:tokens && npm run lint && npm run typecheck && npm run test && npm run build",
     "test:browser": "node qa/phase-one.mjs",
     "workspace:types": "node scripts/workspace-schema.mjs --types",
-    "test:workspace-browser": "node qa/workspace.mjs"
+    "test:workspace-browser": "node qa/workspace.mjs",
+    "build:workers": "BODROCK_WORKERS_BUILD=true opennextjs-cloudflare build",
+    "check:workers": "wrangler deploy --dry-run"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
     "geist": "1.10.0",
-    "next": "16.4.5",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
+    "@opennextjs/cloudflare": "1.21.2",
     "@tailwindcss/postcss": "4.3.4",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.2.0",
     "axe-core": "4.14.0",
     "eslint": "^9.0.0",
-    "eslint-config-next": "16.4.5",
+    "eslint-config-next": "16.5.3",
     "playwright": "1.66.1",
     "tailwindcss": "4.3.4",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "4.177.0"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {

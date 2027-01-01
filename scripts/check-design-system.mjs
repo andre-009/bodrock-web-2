@@ -25,8 +25,8 @@ function check(path) {
 }
 check(root);
 if (report.length) {
-  console.error("BDL 1.0 guard: token rules violated. Put color values in src/styles/tokens.css.\n" + report.join("\n"));
+  console.error("BDL 2.0 guard: token rules violated. Put color values in src/styles/tokens.css.\n" + report.join("\n"));
   process.exitCode = 1;
 } else {
-  console.log("BDL 1.0 design-token guard: PASS");
+  console.log("BDL 2.0 design-token guard: PASS");
 }

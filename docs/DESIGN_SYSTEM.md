@@ -1,38 +1,32 @@
-# Bodrock Design Language — BDL 1.0
+# Bodrock Design Language — BDL 2.0
 
-**Status:** Locked foundation. One coherent system for all current and future marketing routes and the eventual portal. **Values belong in `src/styles/tokens.css` only.** This document defines *why and how* to use them; do not duplicate numerical token values in other design configs.
+**Status:** Governs all future Bodrock 2.0 implementation phases. This is a policy revision. Existing token values, assets and primitive implementations are the starting point for scoped changes. Values live in `src/styles/tokens.css` only.
 
-## Brand personality
-Original, engineered, assured, premium, human and sharply editorial. Interpret Apple's polish, Tesla's control of detail and X's speed as **quality benchmarks** rather than copying their specific UI.
+## Brand and color
 
-## Brand anchors
-- Official name: **Bodrock Web Design**.
-- Signature: **Your Vision. Our Code.**
-- Established brand primary: `#0047BA`; established brand accent: `#00C2C7`. These two values are defined ONLY in `src/styles/tokens.css`; they are recorded here for product recognition but CSS remains canonical.
-- Default experience: deep midnight / near-black **dark** theme with quiet blue structural emphasis and cyan accents; a complete **light** theme uses semantic tokens, not inverted screenshots.
-- Display: confident, oversized type; generous negative space; asymmetry only when it improves reading hierarchy.
+- Official name is **Bodrock Web Design**. The brand signature is **Your Vision. Our Code.** Use approved brand artwork and preserve the original standalone logo symbol. Follow [creative direction](BODROCK-CREATIVE-DIRECTION.md) for sourcing and use.
+- Preserve original Bodrock blue and turquoise. Use restrained neutrals for light and dark modes and one dominant accent per context. Reserve accent for meaningful action, selection, progress, chart emphasis and information.
+- Apply consistent semantic status treatment to success, warning and error. Pair status colours with text or another non-colour cue. Keep contrast within WCAG 2.2 AA.
+- Reserve glass for signature experiences, such as homepage artwork. Use legible, purposeful surfaces in routine UI.
 
-## Typography
-Font families: Geist Sans (primary) and Geist Mono (technical/metadata), loaded with `next/font` once build dependencies are installed and font loading verified; system fallback is acceptable during foundation bootstrap. Defined scale: display, h1, h2, h3, body, small, caption. Use one responsive type scale and consistent line-height/letter-spacing; avoid individual `font-size` values per section.
+## Typography and hierarchy
 
-## Layout and spacing
-4px-based spacing with 8px rhythm. Container width and page gutters controlled by tokens, not per-page CSS. Responsive progression: 360px compact, 768px tablet, 1024px desktop, 1440px large desktop; build mobile-first and test 320–1920px. Only introduce new breakpoints through the design system.
+Use the shared responsive scale and existing Geist Sans and Geist Mono families. Create one dominant information element or primary action per context. Establish hierarchy through scale, weight, contrast and space. Maintain readable headlines and line lengths at small sizes. Scale dashboard metrics by importance to the user's decision. Headlines, supporting copy and stats each use the presentation suited to their role.
 
-## Component roles
-1. **Primitives:** Button, Link, Input, Label, Badge, Surface, Container, Stack, Grid, Icon.
-2. **Patterns:** Header, navigation, command palette, project tiles, case-study modules, form steps, modal and footer.
-3. **Sections:** Must compose from the same primitives and patterns. Never create a different primary button, border radius or card spacing because of a new section.
-4. **States:** resting, hover, pressed, focus-visible, loading, disabled, error, success, empty; keyboard and touch equivalents must exist.
+## Layout, spacing and shape
 
-## Motion system
-Small feedback ~120–180 ms; navigation/enter ~220–320 ms; layered storytelling ~420–700 ms, subject to actual tokens. Prefer transform and opacity; keep animations interruptible and route transitions short. Honor `prefers-reduced-motion`; provide equivalent content without movement. 3D is optional enhancement with reduced-power, mobile and unsupported-device fallbacks.
+Use an **8-point layout rhythm**, with documented smaller increments for optical alignment or compact controls where justified. Use shared component padding and layout gaps by role, canonical gutters and responsive editorial grids. Keep sibling alignments consistent and use generous negative space. Preserve meaningful content order and predictable mobile stacking. Use radius by purpose and maintain a consistent control silhouette.
 
-## Accessibility and quality gates
-Target WCAG 2.2 AA, keyboard navigation, visible focus, minimum comfortable tap targets, text contrast, no motion dependency for comprehension, form errors and screen reader semantics. Treat Core Web Vitals and actual mobile GPU load as mandatory constraints; set quantitative budgets after a measured baseline.
+Ose Builds’ *Unslop Your Dashboard Workflow* informs the use of one focal metric, restrained accent, consistent spacing and a clear primary action. For mobile, order dashboard content by the user's task and keep supporting detail subordinate. Use Bodrock's own palette, component dimensions and tokens.
 
-## Nonnegotiable governance
-- No new hex/rgb/hsl colors outside `src/styles/tokens.css` (automated guard).
-- No inline dynamic styles for brand colors; no Tailwind arbitrary hex.
-- No new layout primitive or design variation where one exists already.
-- Any intentional design-language change requires a small ADR and version bump; feature pages cannot override it unilaterally.
-- Do not ask for aesthetic direction repeatedly: implement BDL 1.0 until the owner explicitly authorizes a revision.
+## Primitives, interaction and states
+
+Use the existing shared primitives for buttons, links, input, labels, badges, surfaces, containers, layout and icons. Adopt further components only via the [component registry](BODROCK-UI-COMPONENT-REGISTRY.md). Design for resting, hover, pressed, visible focus, loading, empty, error, success and disabled states as applicable. Support native keyboard controls, accessible labels and announcements, readable feedback, pointer/touch access and responsive behavior. Provide working actions with clear outcomes and identify simulations before use.
+
+## Motion
+
+Use the shared duration and easing roles for micro-interaction, navigation and storytelling. Use motion where it explains change or directs attention. Prefer transforms and opacity where suitable, retain native scrolling, make animations interruptible and respect `prefers-reduced-motion`. Keep content visible and operable during motion, prevent layout shifts, and offer equivalent static states. Review expensive effects against measured performance.
+
+## Governance
+
+The [anti-generic standards](BODROCK-ANTI-GENERIC-DESIGN-STANDARDS.md) apply to every interface. Keep values in the existing token file and use the token guard. Changes to locked brand or token decisions require an ADR and the existing approval process. Implementation phases require evidence defined by the [QA plan](QA_PLAN.md), including rendered screenshots at 320, 390, 768, 1024, 1440 and 1920 CSS px in both themes, verified actions, accessibility and keyboard review, visual regression, and performance and bundle-size measurements.

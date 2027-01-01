@@ -1,4 +1,4 @@
-/* BDL 1.0: canonical theme values. Do not duplicate in component CSS/TSX. */
+/* BDL 2.0: canonical theme values. Do not duplicate in component CSS/TSX. */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
@@ -20,8 +20,8 @@
   --duration-fast: 140ms;
   --duration-normal: 260ms;
   --duration-story: 560ms;
-  --font-brand-sans: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-brand-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-brand-sans: var(--font-geist-sans, "Geist"), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-brand-mono: var(--font-geist-mono, "Geist Mono"), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 [data-theme="light"] {
@@ -58,3 +58,17 @@
   --on-primary: #f5f8ff;
 }
 
+
+/* Initial BDL 1.0 type scale for editorial sections. */
+:root {
+  --type-display: clamp(3rem, 7vw, 7rem);
+  --type-section: clamp(2rem, 4vw, 4rem);
+  --type-card: clamp(1.25rem, 2vw, 1.75rem);
+  --type-lead: clamp(1rem, 1.5vw, 1.25rem);
+}
+
+/* BDL 2.0 compositions use the existing palette and a tighter editorial scale. */
+:root {
+  --type-studio-hero: clamp(2.5rem, 5.5vw, 5.55rem);
+  --type-studio-section: clamp(1.8rem, 3.4vw, 3.5rem);
+}

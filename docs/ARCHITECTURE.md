@@ -7,7 +7,7 @@ The Bodrock website behaves like a refined web application rather than a templat
 
 ## Locked baseline
 - Next.js App Router and React, TypeScript strict mode, Node.js 24 LTS, npm with committed `package-lock.json`.
-- Tailwind CSS v4 + canonical CSS custom properties in `src/styles/tokens.css`. BDL 1.0 rules in `docs/DESIGN_SYSTEM.md`.
+- Tailwind CSS v4 + canonical CSS custom properties in `src/styles/tokens.css`. Future UI work follows the [BDL 2.0 design rules](DESIGN_SYSTEM.md).
 - Server Components by default. Client Components only for actual interaction; dynamic imports for heavy animations/WebGL.
 - SSR/SSG as needed, no blanket static-export restriction. SEO metadata and server rendering remain available.
 - Deploy to isolated preview and production environments on a managed Next.js-compatible host **after a separate hosting decision**. Vercel is a candidate, not an already configured or purchased service.
@@ -36,7 +36,7 @@ Public routes: `/`, `/work`, `/work/[slug]`, `/services`, `/studio`, `/insights`
 Start with typed content interfaces and local fixture data. Later choose an editor-friendly CMS behind an adapter based on content workflow, ownership, release flow, costs and SEO. No client-side-only fetching of critical public SEO content. User-facing forms must validate on server and include abuse protection before launch.
 
 ## Visual platform rules
-BDL 1.0 is the single approved design language. Site sections consume shared tokens and components, and all breakpoints/patterns are mobile-first. Animations are progressive enhancement and must not block navigation/content. Never add a WebGL dependency to the critical rendering path.
+BDL 2.0 is the single design governance standard for future phases. Site sections consume shared tokens and primitives. Breakpoints and patterns are mobile-first. Motion is progressive enhancement and preserves native scrolling, access to content and reduced-motion equivalence. Keep WebGL off the critical rendering path. Apply the [component admission policy](BODROCK-UI-COMPONENT-REGISTRY.md) and [visual acceptance gates](QA_PLAN.md) under [ADR 0005](decisions/0005-bdl-2-creative-engineering.md).
 
 ## Release discipline
 Trunk-based: feature branches → PR previews → CI → protected `main` → production when approved. No `main` auto-deployment to current Bodrock domain during foundation phase. Separate environment variables and data. Preview must be protected and noindexed; no user production data in previews.
@@ -46,3 +46,7 @@ Secrets in managed environments only; MFA; least privilege; authenticated backen
 
 ## Explicit unknowns
 GlobalHosting247 full Node runtime support, authoritative DNS provider, effective mail dependency, backups, planned traffic, budget, hosting SLA, CMS needs, portal requirements, CMS/model vendor and eventual domain cutover timing. Unknowns do not block local architecture work.
+
+## Approved application roadmap
+
+[ADR 0006](decisions/0006-application-phases-and-release-governance.md) records the accepted architecture, the integration boundaries and the phased Workspace and release governance.

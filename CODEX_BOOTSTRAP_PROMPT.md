@@ -5,7 +5,7 @@ Act as a principal full-stack engineer and DevOps architect. This is a **foundat
 ## Authoritative inputs
 - Extract the attached `bodrock-web-2-foundation.zip` into a clean workspace. If files are already extracted, operate in that folder.
 - Read `AGENTS.md`, all `docs/*.md`, `docs/decisions/*.md` and `src/styles/tokens.css` before any changes.
-- Do NOT create another visual direction. **BDL 1.0 is locked**. Implement its existing tokens and architecture as given, unless a verified toolchain error requires a minimal fix.
+- Do NOT create another visual direction. **The existing runtime design baseline is locked for bootstrap**. Follow [BDL 2.0 governance](docs/DESIGN_SYSTEM.md) for future scoped implementation. Implement its existing tokens and architecture as given, unless a verified toolchain error requires a minimal fix.
 
 ## Authorized tasks
 1. Verify authenticated GitHub identity and permissions with `gh auth status` or a connected GitHub integration. Account owner expected: `andre-009`. Never print credentials.
@@ -22,7 +22,7 @@ Act as a principal full-stack engineer and DevOps architect. This is a **foundat
 - No Vercel or Supabase provisioning in this phase.
 - No public preview or production deployment, even if tooling offers one-click deployment.
 - No new homepage visual design. The `/` route is intentionally a smoke-test placeholder.
-- Do not ask repeated questions about design choices. Follow BDL 1.0. Ask only if access/permissions or a consequential, irreversible change truly requires explicit human action.
+- Do not ask repeated questions about design choices. Follow the [master specification](docs/MASTER_SPECIFICATION.md). Ask only if access/permissions or a consequential, irreversible change truly requires explicit human action.
 
 ## Report exactly
 1. GitHub repository URL and privacy status.

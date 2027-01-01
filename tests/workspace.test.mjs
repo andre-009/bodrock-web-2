@@ -1,0 +1,83 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { migrationDatabase } from "../scripts/workspace-schema.mjs";
+
+test("Workspace isolates clients and protects development release in PostgreSQL",async()=>{
+  const db=await migrationDatabase();
+  const uuid=number=>`00000000-0000-4000-8000-${String(number).padStart(12,"0")}`;
+  const [admin,a,b,orgA,orgB,pA,pB,deposit,final,milestone,mApproval,acceptance]=Array.from({length:12},(_,i)=>uuid(i+1));
+  const query=(sql,...args)=>db.query(sql,args);
+  const role=async(sub,aal="aal1",anonymous=false)=>{
+    await db.exec("reset role");
+    await query("select set_config('request.jwt.claims',$1,false)",JSON.stringify({sub,aal,is_anonymous:anonymous,user_metadata:{role:"admin"}}));
+    await db.exec("set role authenticated");
+  };
+  try {
+    await query("insert into auth.users(id) values ($1),($2),($3)",admin,a,b);
+    await query("insert into workspace_private.administrators(user_id) values ($1)",admin);
+    await role(admin);
+    assert.equal((await query("select workspace_access() as access")).rows[0].access,"mfa");
+    await assert.rejects(()=>query("insert into organizations(name) values ('Unauthorized staff change')"));
+    await role(admin,"aal2");
+    assert.equal((await query("select workspace_access() as access")).rows[0].access,"admin");
+    // Real policies govern creation. Predictable fixture UUIDs are chosen by SQL
+    // below only so the following reads and simulated accounting entries can refer to them.
+    const inserted=(await query("insert into organizations(name,billing_email) values('Workspace test client','owner@example.test') returning id")).rows[0].id;
+    await query("insert into memberships(organization_id,user_id) values($1,$2)",inserted,a);
+    await query("insert into projects(organization_id,name) values($1,'Onboarding demo')",inserted);
+    await db.exec("reset role");
+    await query("insert into organizations(id,name) values ($1,'Client North'),($2,'Client South')",orgA,orgB);
+    await query("insert into memberships(organization_id,user_id) values ($1,$2),($3,$4)",orgA,a,orgB,b);
+    await query("insert into projects(id,organization_id,name,currency) values ($1,$2,'North portal','NGN'),($3,$4,'South portal','NGN')",pA,orgA,pB,orgB);
+    await query("insert into invoices(id,project_id,reference,category,currency,is_test,amount_minor,due_on) values ($1,$2,'TEST-DEP','deposit','NGN',true,5000,current_date),($3,$2,'TEST-FIN','final','NGN',true,10000,current_date)",deposit,pA,final);
+    await query("insert into agreements(project_id,title,signed_at) values ($1,'Test agreement',now())",pA);
+    await query("insert into milestones(id,project_id,title,state) values ($1,$2,'First delivery','ready')",milestone,pA);
+    await query("insert into approvals(id,project_id,milestone_id,kind,title) values ($1,$2,$3,'milestone','Milestone review'),($4,$2,null,'acceptance','Final acceptance')",mApproval,pA,milestone,acceptance);
+    await query("insert into documents(project_id,title,object_name) values ($1,'North notes',$2),($3,'South notes',$4)",pA,pA+"/notes.pdf",pB,pB+"/notes.pdf");
+    await query("insert into storage.objects(bucket_id,name) values ('workspace-documents',$1),('workspace-documents',$2)",pA+"/notes.pdf",pB+"/notes.pdf");
+    await role(b);
+    assert.equal((await query("select workspace_access() as access")).rows[0].access,"client");
+    assert.deepEqual((await query("select name from projects")).rows,[{name:"South portal"}]);
+    assert.equal((await query("select * from invoices")).rows.length,0);
+    assert.equal((await query("select * from storage.objects")).rows.length,1);
+    assert.equal((await query("select * from storage.objects where name=$1",pA+"/notes.pdf")).rows.length,0);
+    await assert.rejects(()=>query("insert into change_requests(project_id,kind,body) values ($1,'change','Cross-tenant write')",pA));
+    await assert.rejects(()=>query("select approve_workspace_deliverable($1)",mApproval));
+    await assert.rejects(()=>query("select authorize_workspace_release($1)",pA));
+    await assert.rejects(()=>query("insert into memberships(organization_id,user_id) values ($1,$2)",orgA,b));
+    await role(b,"aal1",true);
+    assert.equal((await query("select workspace_access() as access")).rows[0].access,"none");
+    assert.equal((await query("select * from projects")).rows.length,0);
+    await role(a);
+    assert.equal((await query("select * from invoices")).rows.length,2);
+    assert.equal((await query("select * from documents where project_id=$1",pB)).rows.length,0);
+    await query("insert into change_requests(project_id,kind,body) values ($1,'feedback','Looks good.')",pA);
+    await assert.rejects(()=>query("select approve_workspace_deliverable($1)",mApproval));
+    await role(admin,"aal2");
+    await assert.rejects(()=>query("update projects set state='active' where id=$1",pA));
+    await assert.rejects(()=>query("select authorize_workspace_release($1)",pA));
+    await assert.rejects(()=>query("insert into payments(invoice_id,currency,is_test,amount_minor,provider,provider_reference,state,verified_at) values ($1,'NGN',true,5000,'test','fake','verified',now())",deposit));
+    await db.exec("reset role");
+    const addPayment=(invoice,amount,reference)=>query("insert into payments(invoice_id,currency,is_test,amount_minor,provider,provider_reference,state,verified_at) values ($1,'NGN',true,$2,'test',$3,'verified',now())",invoice,amount,reference);
+    await addPayment(deposit,5000,"deposit-1");
+    await assert.rejects(()=>addPayment(deposit,5000,"deposit-1"));
+    await role(admin,"aal2");
+    await query("update projects set state='active' where id=$1",pA);
+    await role(a);
+    await assert.rejects(()=>query("select approve_workspace_deliverable($1)",acceptance));
+    await query("select approve_workspace_deliverable($1)",mApproval);
+    await query("select approve_workspace_deliverable($1)",acceptance);
+    await role(admin,"aal2");
+    await assert.rejects(()=>query("select authorize_workspace_release($1)",pA));
+    await db.exec("reset role");
+    await addPayment(final,10000,"final-1");
+    await role(admin,"aal2");
+    await query("select authorize_workspace_release($1)",pA);
+    await query("select authorize_workspace_release($1)",pA);
+    assert.equal((await query("select count(*)::int as count from release_requests where project_id=$1",pA)).rows[0].count,1);
+    assert.equal((await query("select count(*)::int as count from audit_logs where table_name='release_requests'")).rows[0].count,1);
+    await db.exec("reset role; set role anon");
+    await assert.rejects(()=>query("select * from projects"));
+    await assert.rejects(()=>query("select workspace_access()"));
+  } finally { await db.close(); }
+});

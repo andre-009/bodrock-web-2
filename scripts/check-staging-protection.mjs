@@ -1,4 +1,5 @@
 import { pathToFileURL } from "node:url";
+import { stagingOwnerEmails } from "../cloudflare/staging-access.mjs";
 
 const workerName = "bodrock-workspace-staging";
 const routes = ["/", "/workspace/login", "/workspace/admin", "/workspace/client",
@@ -14,7 +15,7 @@ export function verifiedStagingOrigin(value) {
   return url.origin;
 }
 
-export function assertOwnerPolicy({ worker, app, policies, workerId, ownerEmail }) {
+export function assertOwnerPolicy({ worker, app, policies, workerId, ownerEmails }) {
   const [destination] = app.destinations ?? [];
   if (worker.name !== workerName || worker.id !== workerId ||
       app.type !== "self_hosted" || app.destinations?.length !== 1 ||
@@ -23,11 +24,17 @@ export function assertOwnerPolicy({ worker, app, policies, workerId, ownerEmail 
   }
 
   const [policy] = policies;
-  const [rule] = policy?.include ?? [];
-  if (!ownerEmail || policies.length !== 1 || policy?.decision !== "allow" ||
-      policy.include?.length !== 1 || rule.email?.email?.toLowerCase() !== ownerEmail.toLowerCase() ||
-      Object.keys(rule).length !== 1 || policy.exclude?.length || policy.require?.length) {
-    throw new Error("Access must have exactly one Allow rule for the staging owner.");
+  const expected = stagingOwnerEmails(ownerEmails);
+  const rules = policy?.include ?? [];
+  const actual = new Set(rules.map(rule =>
+    Object.keys(rule).length === 1 && typeof rule.email?.email === "string"
+      ? rule.email.email.toLowerCase()
+      : null,
+  ));
+  if (!expected || policies.length !== 1 || policy?.decision !== "allow" ||
+      rules.length !== expected.size || actual.size !== expected.size ||
+      ![...expected].every(email => actual.has(email)) || policy.exclude?.length || policy.require?.length) {
+    throw new Error("Access must have one Allow policy containing exactly the two approved email addresses.");
   }
 }
 
@@ -54,7 +61,7 @@ export async function verifyAnonymous(origin, accessHost, request = fetch) {
 
 async function checkCloudflare() {
   const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: accountId, CLOUDFLARE_WORKER_ID: workerId,
-    CLOUDFLARE_ACCESS_APP_ID: appId, BODROCK_STAGING_OWNER_EMAIL: ownerEmail,
+    CLOUDFLARE_ACCESS_APP_ID: appId, BODROCK_STAGING_OWNER_EMAILS: ownerEmails,
     BODROCK_STAGING_URL: origin } = process.env;
   if (!token || !/^[a-f0-9]{32}$/i.test(accountId ?? "") || !/^[a-f0-9]{32}$/i.test(workerId ?? "") ||
       !/^[a-f0-9-]{32,36}$/i.test(appId ?? "")) {
@@ -81,7 +88,7 @@ async function checkCloudflare() {
   if (verifiedStagingOrigin(origin) !== `https://${workerName}.${subdomain.subdomain}.workers.dev`) {
     throw new Error("The staging URL must belong to the configured Cloudflare account.");
   }
-  assertOwnerPolicy({ worker, app, policies, workerId, ownerEmail });
+  assertOwnerPolicy({ worker, app, policies, workerId, ownerEmails });
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

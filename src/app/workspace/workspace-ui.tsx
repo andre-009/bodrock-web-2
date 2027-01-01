@@ -66,9 +66,11 @@ export function Field({ label, children }: { label:string; children:ReactElement
 export function Table({ columns, rows, empty }: {columns:string[];rows:React.ReactNode[][];empty:string}) {
   if (!rows.length) return <p className="workspace-empty">{empty}</p>;
   return <div className="workspace-table-wrap" tabIndex={0} role="region" aria-label={columns.join(", ")}>
-    <table className="workspace-table">
-      <thead><tr>{columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
-      <tbody>{rows.map((row,i) => <tr key={i}>{row.map((cell,j) => <td key={j}>{cell}</td>)}</tr>)}</tbody>
+    <table className="workspace-table" role="table">
+      <thead role="rowgroup"><tr role="row">{columns.map(column => <th key={column} scope="col" role="columnheader">{column}</th>)}</tr></thead>
+      <tbody role="rowgroup">{rows.map((row,i) => <tr key={i} role="row">{row.map((cell,j) => <td key={j} role="cell">
+        <span className="workspace-cell-label" aria-hidden="true">{columns[j]}</span><div className="workspace-cell-content">{cell}</div>
+      </td>)}</tr>)}</tbody>
     </table>
   </div>;
 }

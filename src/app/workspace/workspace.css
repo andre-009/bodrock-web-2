@@ -84,3 +84,23 @@
   .workspace-chart-track { width:var(--space-5); height:calc(var(--space-6) * 4); align-items:end; }
   .workspace-chart-track span { width:100%; height:var(--collection-fill); }
 }
+
+.workspace-cell-label { display:none; }
+@media (max-width:47.99rem) {
+  .workspace-table { display:block; }
+  .workspace-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .workspace-table tbody,.workspace-table tr { display:grid; }
+  .workspace-table tbody { gap:var(--space-3); }
+  .workspace-table tbody tr { padding-block:var(--space-2); border-block-end:1px solid var(--border-subtle); }
+  .workspace-table tbody tr:first-child { border-block-start:1px solid var(--border-subtle); }
+  .workspace-table td {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);
+    align-items:baseline;
+    gap:var(--space-2);
+    padding:var(--space-1) 0;
+    border:0;
+  }
+  .workspace-cell-label { display:block; font-size:var(--text-small); color:var(--foreground-muted); }
+  .workspace-cell-content { min-width:0; }
+}

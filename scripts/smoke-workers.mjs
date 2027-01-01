@@ -12,7 +12,7 @@ const checks = [
   ["/workspace/login", 200, /Sign in to Workspace/],
   ["/workspace/admin", 307],
   ["/workspace/client", 307],
-  ["/workspace/documents/00000000-0000-4000-8000-000000000000", 404],
+  ["/workspace/documents/00000000-0000-4000-8000-000000000000", 307],
   ["/images/bodrock-symbol.png", 200],
 ];
 
@@ -24,8 +24,14 @@ async function smoke(main, routes, port) {
     compatibility_flags: ["nodejs_compat"],
     workers_dev: false,
     preview_urls: false,
-    assets: { directory: "../../.open-next/assets", binding: "ASSETS", run_worker_first: true },
-    vars: { SITE_ENV: "staging", ALLOW_INDEXING: "false" },
+    assets: { directory: "../../.open-next/assets", binding: "ASSETS", html_handling: "none", run_worker_first: true },
+    vars: {
+      SITE_ENV: "staging",
+      ALLOW_INDEXING: "false",
+      WORKSPACE_SUPABASE_URL: "http://127.0.0.1:1",
+      WORKSPACE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test_only",
+      WORKSPACE_SITE_URL: `http://127.0.0.1:${port}`,
+    },
   }));
   const origin = `http://127.0.0.1:${port}`;
   const command = spawn(process.execPath, [

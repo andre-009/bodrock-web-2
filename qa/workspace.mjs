@@ -63,6 +63,7 @@ async function visual(page,route,views) {
     await page.setViewportSize({width,height:900});
     await page.emulateMedia({colorScheme:theme,reducedMotion:"reduce"});
     await page.goto(origin+route);
+    await page.getByRole("heading",{level:1,name:route.startsWith("/workspace/admin") ? "Overview" : "Your projects"}).waitFor();
     await page.evaluate(async()=>{await document.fonts.ready;});
     assert.equal(await page.locator("html").getAttribute("data-theme"),theme);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`No overflow at ${width}`);

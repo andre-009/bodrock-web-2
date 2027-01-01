@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Button, Input, Link } from "../../../components/ui";
 import { Select, TextArea } from "../../../components/patterns";
 import { invoiceBalance, workspaceData, type WorkspaceData } from "../../../lib/workspace/data";
@@ -105,7 +106,7 @@ function AdminOverview({ data, flags, project, checks }: {data:WorkspaceData;fla
     <div className="workspace-overview-grid">
       <Panel title="Collections">
         <ul className="workspace-chart" aria-label={`Collections in ${selectedCurrency}`}>
-          {series.map(item=><li key={item.value}><meter value={item.amount} max={scale} aria-label={dateLabel(item.value+"-01")} /><span>{item.value}</span><small>{money(item.amount,selectedCurrency)}</small></li>)}
+          {series.map(item=><li key={item.value}><span className="workspace-chart-track" aria-hidden="true"><span style={{"--collection-fill": (100 * item.amount / scale) + "%"} as CSSProperties} /></span><span>{item.value}</span><small>{money(item.amount,selectedCurrency)}</small></li>)}
         </ul>
       </Panel>
       <Panel title="Needs attention"><ul className="workspace-attention">

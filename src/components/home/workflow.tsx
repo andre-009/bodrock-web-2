@@ -16,6 +16,13 @@ export function WorkflowLab() {
   const [phase, setPhase] = useState<Phase>("ready");
   const current = scenarios[scenario];
   const classified = phase === "review" || phase === "staged";
+  const running = phase === "analysing";
+  const action = {
+    ready: "Run sample",
+    analysing: "Running sample",
+    review: "Approve sample handoff",
+    staged: "Reset sample",
+  }[phase];
   const status = {
     ready: "Ready to run",
     analysing: "Classifying sample",
@@ -36,6 +43,11 @@ export function WorkflowLab() {
     setPhase("ready");
   }
 
+  function advance() {
+    if (running) return;
+    setPhase(phase === "ready" ? "analysing" : phase === "review" ? "staged" : "ready");
+  }
+
   return <div className="agency-console" data-phase={phase}>
     <div className="agency-console-bar">
       <span className="agency-console-mark" aria-hidden="true"><i /><i /><i /></span>
@@ -50,7 +62,7 @@ export function WorkflowLab() {
         </div>
         <p className="home-meta">{current.source}</p>
         <blockquote>{current.input}</blockquote>
-        <p className="agency-console-note">Interactive sample. No messages or records are created.</p>
+        <p className="agency-console-note">Simulated AI workflow. No messages or records are created.</p>
       </div>
       <ol className="agency-console-pipeline" aria-label="Workflow stages">
         <li data-state={phase === "ready" ? "current" : "done"}><span>Intake</span><small>Capture the request</small></li>
@@ -61,10 +73,11 @@ export function WorkflowLab() {
     </div>
     <div className="agency-console-footer">
       <p>{classified ? current.action : "Run a sample to see how an enquiry moves through the workflow."}</p>
-      {phase === "ready" && <Button onClick={() => setPhase("analysing")}>Run sample <span aria-hidden="true">↗</span></Button>}
-      {phase === "analysing" && <Button loading>Running sample</Button>}
-      {phase === "review" && <Button onClick={() => setPhase("staged")}>Approve sample handoff <span aria-hidden="true">↗</span></Button>}
-      {phase === "staged" && <Button variant="secondary" onClick={() => setPhase("ready")}>Reset sample</Button>}
+      <Button variant={phase === "staged" ? "secondary" : "primary"} onClick={advance} aria-disabled={running || undefined}>
+        {running && <span className="bdl-spinner" aria-hidden="true" />}
+        {action}
+        {(phase === "ready" || phase === "review") && <> <span aria-hidden="true">↗</span></>}
+      </Button>
     </div>
   </div>;
 }

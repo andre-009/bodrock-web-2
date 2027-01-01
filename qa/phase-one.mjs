@@ -139,6 +139,13 @@ try {
         const issues = await page.evaluate(async () => (await window.axe.run({
           runOnly: {type:"tag", values:["wcag2a","wcag2aa","wcag21aa","wcag22aa"]},
         })).violations.map(({id,nodes}) => ({id, targets:nodes.map(node => node.target)})));
+        const footer = page.getByRole("contentinfo");
+        assert.equal(await footer.getByRole("navigation", { name: "Explore Bodrock" }).getByRole("link").count(), 4);
+        assert.equal(await footer.getByRole("navigation", { name: "Connect with Bodrock" }).getByRole("link").count(), 3);
+        const backTop = footer.getByRole("link", { name: "Back to top" });
+        await backTop.focus();
+        await page.keyboard.press("Enter");
+        assert.equal(new URL(page.url()).hash, "#top");
         await exerciseLab(page);
         if (width === 390 && theme === "light") await exerciseRoutes(page);
         if (width === 1440 && theme === "dark") {

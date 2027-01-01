@@ -31,6 +31,7 @@ const shell = compile("src/components/agency/shell.tsx", id => {
   if (id === "../ui") return ui;
   if (id === "../patterns") return patterns;
   if (id === "../home/theme-control") return compiledClient("theme-control");
+  if (id === "../../content/agency") return agency;
   return require(id);
 });
 const projects = compile("src/components/agency/projects.tsx", id => {

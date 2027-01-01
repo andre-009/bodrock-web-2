@@ -1,0 +1,16 @@
+# Private Workspace staging
+
+The staging source starts from the full Next.js application in PR #10. It uses the dedicated `staging/bodrock-workspace` branch, separate from the live maintenance website, Bodrock Connect and the Phase One review. The deployment job runs only after the repository checks pass for that branch and is disabled until the host and database have been commissioned.
+
+## Before enabling deployment
+
+- Confirm the exact Supabase development project reference and verify that it belongs exclusively to Bodrock 2.0. The connected project's inventory showed no public tables, authentication users, storage buckets or migration history. That alone does not designate it as the Workspace database. Use [the Workspace setup](WORKSPACE.md) to apply the migration, configure private Storage, disable public sign-up, set the exact staging callback URL and provision the owner and a fictional client. Keep the database owner/admin bootstrap separate from app sign-in.
+- Use a compatible host authorized for business staging. The current Vercel Hobby team is limited to personal or non-commercial use. The prepared Vercel pipeline requires a separate commercial-plan project named `bodrock-workspace-staging`, exactly one owner and Vercel Authentication with All Deployments protection. Do not enable shareable links, protection bypasses or alternative access methods. Cloudflare Workers with Cloudflare Access is a potential free-tier route after the owner's Cloudflare account is connected and the real Next.js app has been compatibility-tested. Do not change the main site's DNS to obtain a staging URL.
+- In the staging project, set `WORKSPACE_SUPABASE_URL`, `WORKSPACE_SUPABASE_PUBLISHABLE_KEY`, `WORKSPACE_SUPABASE_SECRET_KEY` and `WORKSPACE_SITE_URL` on its deployment target. Keep the secret key server-only. Keep `SITE_ENV=staging`, indexing disabled and live payment credentials absent.
+- Require an approved pull request and the `validate` status check for `staging/bodrock-workspace`. Restrict the `bodrock-workspace-staging` GitHub Actions environment to that exact branch. Configure its `VERCEL_TOKEN` secret and `VERCEL_PROJECT_ID`, `VERCEL_ORG_ID`, `BODROCK_STAGING_OWNER_ID`, `BODROCK_STAGING_URL` variables. Use platform secret input rather than sending credentials in chat. Set the repository variable `BODROCK_STAGING_ENABLED` to `true` only after the preflight configuration is ready.
+
+## Verification and rollback
+
+The job stages the exact validated commit without changing the alias. It checks anonymous access to the homepage, login, both dashboards and a direct asset, then verifies the expected homepage through an authenticated Vercel request. After promotion it checks anonymous access again at the stable alias.
+
+Before handing over the first release, test the real owner account on the stable URL and both Workspace roles with fictional records. Check MFA, invitation and recovery emails, persistence, authorized file transfer, cross-organization denial and unpaid release blocking. If needed, pause deployment by removing the enable flag and roll back the dedicated staging alias to a previously verified private deployment. No action in this procedure uses the live domain or production payment services.

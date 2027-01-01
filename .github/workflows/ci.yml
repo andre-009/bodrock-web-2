@@ -3,7 +3,7 @@ name: Foundation checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, staging/bodrock-workspace]
 
 permissions:
   contents: read
@@ -26,3 +26,49 @@ jobs:
       - run: npm run check
       - run: npm exec -- playwright install --with-deps chromium
       - run: npm run test:browser
+
+  deploy-private-staging:
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/staging/bodrock-workspace' &&
+      github.repository == 'andre-009/bodrock-web-2' &&
+      vars.BODROCK_STAGING_ENABLED == 'true'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: bodrock-workspace-staging
+    concurrency:
+      group: bodrock-workspace-staging
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Check hosting plan, ownership, protection and project isolation
+        run: node scripts/check-staging-protection.mjs preflight
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          BODROCK_STAGING_URL: ${{ vars.BODROCK_STAGING_URL }}
+          BODROCK_STAGING_OWNER_ID: ${{ vars.BODROCK_STAGING_OWNER_ID }}
+      - name: Stage and verify an isolated deployment before updating the alias
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          BODROCK_STAGING_URL: ${{ vars.BODROCK_STAGING_URL }}
+          BODROCK_STAGING_OWNER_ID: ${{ vars.BODROCK_STAGING_OWNER_ID }}
+        run: |
+          set -euo pipefail
+          vercel() { npm exec --yes --package=vercel@69.12.0 -- vercel "$@"; }
+          candidate="$(vercel deploy --yes --prod --skip-domain --env SITE_ENV=staging --build-env SITE_ENV=staging --env ALLOW_INDEXING=false --build-env ALLOW_INDEXING=false)"
+          node scripts/check-staging-protection.mjs anonymous "$candidate"
+          vercel curl "$candidate" -- --fail --silent --show-error --output "$RUNNER_TEMP/bodrock-staging-home.html"
+          grep -q 'Make the complex work beautifully.' "$RUNNER_TEMP/bodrock-staging-home.html"
+          node scripts/check-staging-protection.mjs preflight
+          vercel promote "$candidate" --yes
+          node scripts/check-staging-protection.mjs anonymous "$BODROCK_STAGING_URL"

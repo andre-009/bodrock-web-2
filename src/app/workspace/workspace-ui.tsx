@@ -12,6 +12,8 @@ export const workspaceSections = [
 export type Section = (typeof workspaceSections)[number][0];
 
 const notices: Record<string,string> = {
+  "payment-pending": "Payment is confirmed only after verification by the provider. Refresh to check your balance.",
+  "payment-unavailable": "Test checkout is unavailable or another checkout is already open. Check the invoice balance before retrying.",
   saved:"Changes saved.", invited:"Invitation sent.", released:"Development release authorized.",
   duplicate:"A record with this reference already exists.", invalid:"Check the information you entered and try again.",
   failed:"The change could not be saved. Refresh and try again.", requirements:"Check the earlier delivery requirements before changing this record.",

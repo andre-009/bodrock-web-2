@@ -1,13 +1,13 @@
 import { pathToFileURL } from "node:url";
 import { stagingOwnerEmails } from "../cloudflare/staging-access.mjs";
 
-const workerName = "bodrock-workspace-staging";
+const workerName = "bodrock-web-2";
 const routes = ["/", "/workspace/login", "/workspace/admin", "/workspace/client",
   "/workspace/documents/00000000-0000-4000-8000-000000000000", "/images/bodrock-symbol.png"];
 
 export function verifiedStagingOrigin(value) {
   const url = new URL(value);
-  const hostname = /^bodrock-workspace-staging\.[a-z0-9-]+\.workers\.dev$/;
+  const hostname = /^bodrock-web-2\.[a-z0-9-]+\.workers\.dev$/;
   if (url.protocol !== "https:" || !hostname.test(url.hostname) ||
       url.username || url.password || url.port || url.pathname !== "/" || url.search || url.hash) {
     throw new Error("Use the dedicated Cloudflare Workers HTTPS staging origin.");

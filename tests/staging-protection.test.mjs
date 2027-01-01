@@ -3,7 +3,7 @@ import test from "node:test";
 import { assertOwnerPolicy, verifiedStagingOrigin, verifyAnonymous } from "../scripts/check-staging-protection.mjs";
 import { isStagingOwner } from "../cloudflare/staging-access.mjs";
 
-const origin = "https://bodrock-workspace-staging.example.workers.dev";
+const origin = "https://bodrock-web-2.example.workers.dev";
 const team = "example.cloudflareaccess.com";
 const ownerEmail = "owner@example.invalid";
 const secondEmail = "also-owner@example.invalid";
@@ -28,7 +28,7 @@ test("only a native Access identity for the owner can reach the app on its stabl
 });
 
 test("the release preflight requires both approved emails in one Worker-wide policy", () => {
-  const worker = { name: "bodrock-workspace-staging", id: workerId };
+  const worker = { name: "bodrock-web-2", id: workerId };
   const destination = { type: "worker", worker_id: workerId };
   const app = { type: "self_hosted", destinations: [destination] };
   const policy = { decision: "allow", include: [secondEmail, ownerEmail].map(email => ({ email: { email } })) };
@@ -53,7 +53,7 @@ test("the release preflight requires both approved emails in one Worker-wide pol
 test("the deployed app and its assets must all require Access sign-in", async () => {
   assert.equal(verifiedStagingOrigin(origin), origin);
   for (const value of [origin + "/workspace", origin + "?access=bypass",
-    "https://wrong.example.workers.dev", "https://bodrock-workspace-staging.example.workers.dev.evil.invalid"]) {
+    "https://wrong.example.workers.dev", "https://bodrock-web-2.example.workers.dev.evil.invalid"]) {
     assert.throws(() => verifiedStagingOrigin(value));
   }
   const visited = [];

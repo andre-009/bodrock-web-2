@@ -10,6 +10,10 @@ const configPath = `${scratch}/wrangler.json`;
 const checks = [
   ["/", 200, /Make the complex work beautifully/],
   ["/workspace/login", 200, /Sign in to Workspace/],
+  ["/workspace/register", 200, /Create a Bodrock account/],
+  ["/workspace/verify", 200, /Verify your email/],
+  ["/workspace/account/status", 200, /"signedIn":false/],
+  ["/workspace/account", 307],
   ["/workspace/admin", 307],
   ["/workspace/client", 307],
   ["/workspace/documents/00000000-0000-4000-8000-000000000000", 307],

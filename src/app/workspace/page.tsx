@@ -3,5 +3,5 @@ import { workspaceDestination, workspaceIdentity } from "../../lib/workspace/ses
 
 export default async function WorkspaceEntry() {
   const identity = await workspaceIdentity();
-  redirect(workspaceDestination(identity?.access));
+  redirect(identity?.access === "none" ? "/workspace/account" : workspaceDestination(identity?.access));
 }

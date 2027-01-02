@@ -21,19 +21,28 @@ const arrow = compile("src/components/ui/arrow.tsx");
 const patterns = compile("src/components/patterns/index.tsx", id => id === "../ui" ? ui : require(id));
 const agency = compile("src/content/agency.ts");
 const offers = compile("src/lib/service-offers.ts", id => id === "../content/agency" ? agency : require(id));
+const utilityDisclosure = compile("src/components/agency/utility-disclosure.tsx");
 const compiledClient = (name) => compile("src/components/home/" + name + ".tsx", id => {
   if (id === "@/components/ui/arrow") return arrow;
   if (id === "../ui") return ui;
   if (id === "../patterns") return patterns;
+  if (id === "../agency/utility-disclosure") return utilityDisclosure;
   if (id === "../../content/agency") return agency;
   return require(id);
 });
 const fakeImage = { default: ({ alt }) => React.createElement("span", { alt }) };
+const headerUtilities = compile("src/components/agency/header-utilities.tsx", id => {
+  if (id === "../ui") return ui;
+  if (id === "./utility-disclosure") return utilityDisclosure;
+  if (id === "../home/theme-control") return compiledClient("theme-control");
+  if (id === "../../app/workspace/auth-actions") return {};
+  return require(id);
+});
 const shell = compile("src/components/agency/shell.tsx", id => {
   if (id === "@/components/ui/arrow") return arrow;
   if (id === "../ui") return ui;
   if (id === "../patterns") return patterns;
-  if (id === "../home/theme-control") return compiledClient("theme-control");
+  if (id === "./header-utilities") return headerUtilities;
   if (id === "../../content/agency") return agency;
   return require(id);
 });
@@ -71,6 +80,8 @@ test("homepage presents the workflow lab, project proof and dedicated service ro
   assert.match(html, /href="\/contact"/);
   assert.match(html, /href="\/ai-lab"/);
   assert.match(html, /href="\/privacy"/);
+  assert.match(html, /href="\/terms"/);
+  assert.match(html, /aria-label="Bodrock account"/);
   assert.match(html, /Run sample/);
   assert.match(html, /Simulated AI workflow\. No messages or records are created/);
   assert.match(html, /Workspace concept/);

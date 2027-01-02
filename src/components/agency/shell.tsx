@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { Container, Link } from "../ui";
 import { SiteHeader } from "../patterns";
-import { ThemeControl } from "../home/theme-control";
+import { HeaderUtilities } from "./header-utilities";
 
 const navigation = [
   { label: "Work", href: "/work" },
@@ -14,6 +14,7 @@ const headerNavigation = [...navigation, { label: "Start a project", href: "/bri
 const contactNavigation = [
   { label: "Contact", href: "/contact" },
   { label: "Client Workspace", href: "/workspace" },
+  { label: "Support", href: "/support" },
   { label: "Bodrock Connect", href: "https://bodrock-connect.vercel.app/" },
 ];
 
@@ -24,11 +25,7 @@ export function AgencyShell({ children }: { children: ReactNode }) {
       <Container className="studio-topbar">
         <SiteHeader brand={<Image className="studio-symbol" src="/images/bodrock-symbol.png" width={44} height={44} alt="Bodrock Web Design" />} items={headerNavigation} />
         <div className="studio-header-actions">
-          <Link href="/workspace" className="studio-workspace-link">
-            <span className="studio-lock" aria-hidden="true" />
-            <span>Workspace</span>
-          </Link>
-          <ThemeControl />
+          <HeaderUtilities />
           <Link href="/brief" variant="primary" className="studio-header-brief">Start a project</Link>
         </div>
       </Container>
@@ -39,10 +36,8 @@ export function AgencyShell({ children }: { children: ReactNode }) {
         <div className="studio-footer-main">
           <div className="studio-footer-identity">
             <Link href="/" className="studio-footer-brand" aria-label="Bodrock Web Design home">
-              <Image className="studio-symbol" src="/images/bodrock-symbol.png" width={44} height={44} alt="" />
-              <span>Bodrock<br />Web Design</span>
+              Bodrock Web Design
             </Link>
-            <p>Your Vision. Our Code.</p>
           </div>
           <nav aria-label="Explore Bodrock" className="studio-footer-group">
             <h2>Explore</h2>
@@ -55,7 +50,7 @@ export function AgencyShell({ children }: { children: ReactNode }) {
         </div>
         <div className="studio-footer-base">
           <small>© {new Date().getUTCFullYear()} Bodrock Web Design</small>
-          <div className="studio-footer-legal"><Link href="/privacy">Privacy</Link><Link href="#top">Back to top</Link></div>
+          <div className="studio-footer-legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="#top">Back to top</Link></div>
         </div>
       </Container>
     </footer>

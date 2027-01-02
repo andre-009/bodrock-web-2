@@ -21,7 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-theme="light" className={GeistSans.variable + " " + GeistMono.variable} suppressHydrationWarning>
       <body className="min-h-svh antialiased">
-        <Script id="bodrock-theme" strategy="beforeInteractive">{`try { const saved = localStorage.getItem("bodrock-theme"); document.documentElement.dataset.theme = saved === "dark" || saved === "light" ? saved : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch {}`}</Script>
+        <Script id="bodrock-theme" strategy="beforeInteractive">{`try { const saved = localStorage.getItem("bodrock-theme"); const choice = saved === "dark" || saved === "light" ? saved : "system"; document.documentElement.dataset.themePreference = choice; document.documentElement.dataset.theme = choice === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : choice; } catch {}`}</Script>
         {children}
       </body>
     </html>

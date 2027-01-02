@@ -41,14 +41,38 @@
 .studio-topbar .bdl-nav-list[data-open="true"] { right:var(--page-gutter); top:100%; width:min(calc(100% - 2 * var(--page-gutter)),var(--grid-min)); }
 .studio-topbar .bdl-nav-list a { display:block; padding:var(--space-2); color:var(--foreground); text-decoration:none; }
 .studio-topbar .bdl-nav-list a:hover { text-decoration:underline; }
-.studio-header-actions { display:flex; align-items:center; gap:var(--space-2); font-size:var(--text-small); }
-.studio-workspace-link { display:inline-flex; gap:var(--space-2); align-items:center; min-height:var(--control-height); font-weight:600; color:var(--foreground); text-decoration:none; white-space:nowrap; }
-.studio-workspace-link:hover { text-decoration:underline; }
-.studio-lock { position:relative; display:inline-block; width:.76em; height:.64em; border:1px solid currentColor; border-radius:2px; margin-top:.28em; }
-.studio-lock::before { content:""; position:absolute; inset:auto .11em 100%; height:.44em; border:1px solid currentColor; border-bottom:0; border-radius:.28em .28em 0 0; }
-.studio-header-actions .studio-theme { width:var(--control-height); padding:0; }
-.studio-theme-icon { display:block; transition:transform var(--duration-normal) var(--ease-ui); }
-.studio-theme:hover .studio-theme-icon { transform:rotate(-12deg); }
+.studio-header-actions { display:flex; align-items:center; font-size:var(--text-small); }
+.studio-utility { position:relative; }
+.studio-header-actions .studio-utility { position:static; }
+.studio-icon-button {
+  display:grid; place-items:center; inline-size:var(--control-height); block-size:var(--control-height);
+  color:var(--foreground); border-radius:var(--radius-control); cursor:pointer; list-style:none;
+}
+.studio-icon-button::-webkit-details-marker { display:none; }
+.studio-icon-button::marker { content:""; }
+.studio-icon-button:hover,.studio-utility[open] > summary { background:var(--surface-elevated); }
+.studio-icon-button:focus-visible,.studio-utility-panel button:focus-visible {
+  outline:2px solid var(--focus-ring); outline-offset:2px;
+}
+.studio-utility-panel {
+  display:grid; position:absolute; z-index:10; top:100%; inset-inline-end:0; width:min(15rem,calc(100vw - 2 * var(--page-gutter)));
+  background:var(--surface); color:var(--foreground); border:1px solid var(--border-subtle);
+  padding:var(--space-3); border-radius:var(--radius-control); font-size:var(--text-small);
+}
+.studio-header-actions .studio-utility-panel { inset-inline-end:var(--page-gutter); }
+.studio-utility-panel h2,.studio-theme-options legend { margin-block:0 var(--space-2); font-weight:700; }
+.studio-utility-panel p { margin:var(--space-2) 0; }
+.studio-utility-panel a,.studio-utility-panel button,.studio-theme-options label {
+  display:flex; align-items:center; gap:var(--space-2); min-height:var(--control-height);
+  color:var(--foreground); padding-inline:var(--space-2); border-radius:var(--radius-control);
+}
+.studio-utility-panel a:hover,.studio-utility-panel button:hover,.studio-theme-options label:hover { background:var(--surface-elevated); }
+.studio-utility-panel form button { width:100%; cursor:pointer; }
+.studio-theme-options { margin:0; padding:0; border:0; min-width:0; }
+.studio-theme-options label { cursor:pointer; }
+.studio-theme-options input { accent-color:var(--focus-ring); }
+.studio-locale { display:grid; grid-template-columns:1fr auto; gap:var(--space-2); margin:0; }
+.studio-locale dd { margin:0; }
 .studio-header-actions .studio-header-brief { display:none; white-space:nowrap; }
 @media (min-width:52rem) {
   .studio-topbar .bdl-header { display:grid; grid-template-columns:auto 1fr; }
@@ -56,7 +80,7 @@
   .studio-topbar .bdl-header nav > .bdl-button { display:none; }
   .studio-topbar .bdl-nav-list,.studio-topbar .bdl-nav-list[data-open="true"] { display:flex; position:static; align-items:center; gap:var(--space-3); width:auto; border:0; background:transparent; padding:0; font-size:var(--text-small); font-weight:630; }
   .studio-topbar .bdl-nav-list li:last-child { display:none; }
-  .studio-header-actions .studio-header-brief { display:inline-flex; }
+  .studio-header-actions .studio-header-brief { display:inline-flex; margin-inline-start:var(--space-2); }
 }
 
 .studio-footer {
@@ -83,8 +107,6 @@
   letter-spacing:-.04em;
   text-decoration:none;
 }
-.studio-footer-brand img { flex:none; }
-.studio-footer-identity p { margin-top:var(--space-3); color:var(--foreground-muted); }
 .studio-footer-group h2 {
   margin-block:0 var(--space-1);
   font-size:var(--text-small);

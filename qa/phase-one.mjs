@@ -69,6 +69,8 @@ async function exerciseRoutes(page) {
     ["/ai-lab", /ai lab/i],
     ["/contact", /contact bodrock/i],
     ["/privacy", /privacy/i],
+    ["/terms", /terms of use/i],
+    ["/support", /help and support/i],
     ["/work/bodrock-connect", /bodrock connect/i],
     ["/work/inuka-africa", /inuka africa/i],
     ["/work/melanin-circle", /melanin circle/i],
@@ -98,6 +100,18 @@ async function exerciseRoutes(page) {
   await page.getByRole("link", { name: "Open Workspace", exact: true }).click();
   await page.waitForURL("**/workspace/login");
   await page.getByRole("heading", { name: "Sign in to Workspace", exact: true }).waitFor();
+  await page.goto(base);
+  const locale = page.locator("summary[aria-label='Language and region']");
+  await locale.focus();
+  await page.keyboard.press("Enter");
+  await page.getByText("English", { exact:true }).waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal(await locale.evaluate(summary => summary.parentElement.open), false);
+  await page.locator("summary[aria-label='Bodrock account']").click();
+  await page.getByRole("link", { name:"Create an account", exact:true }).click();
+  await page.getByRole("heading", { name:"Create a Bodrock account" }).waitFor();
+  await page.getByRole("link", { name:"Already have a code?" }).click();
+  await page.getByRole("heading", { name:"Verify your email" }).waitFor();
   await page.goto(base);
   await page.locator(".studio-hero").getByRole("link", { name: "Start a project" }).click();
   await page.getByRole("link", { name: "Open email draft" }).waitFor({ state: "hidden" });
@@ -157,8 +171,9 @@ try {
           runOnly: {type:"tag", values:["wcag2a","wcag2aa","wcag21aa","wcag22aa"]},
         })).violations.map(({id,nodes}) => ({id, targets:nodes.map(node => node.target)})));
         const footer = page.getByRole("contentinfo");
+        assert.equal(await footer.locator("img").count(), 0);
         assert.equal(await footer.getByRole("navigation", { name: "Explore Bodrock" }).getByRole("link").count(), 4);
-        assert.equal(await footer.getByRole("navigation", { name: "Connect with Bodrock" }).getByRole("link").count(), 3);
+        assert.equal(await footer.getByRole("navigation", { name: "Connect with Bodrock" }).getByRole("link").count(), 4);
         const backTop = footer.getByRole("link", { name: "Back to top" });
         await backTop.focus();
         await page.keyboard.press("Enter");
@@ -166,9 +181,16 @@ try {
         await exerciseLab(page);
         if (width === 390 && theme === "light") await exerciseRoutes(page);
         if (width === 1440 && theme === "dark") {
-          await page.getByRole("button", { name: "Switch to light theme" }).click();
+          await page.locator("summary[aria-label='Appearance']").click();
+          await page.getByRole("radio", { name:"Light" }).check();
           await page.reload();
           assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+          await page.locator("summary[aria-label='Appearance']").click();
+          await page.getByRole("radio", { name:"System" }).check();
+          await page.emulateMedia({colorScheme:"dark"});
+          await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+          await page.emulateMedia({colorScheme:"light"});
+          await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
         }
         assert.deepEqual(errors, []);
         results.push({theme,width,issues,...perf});

@@ -4,8 +4,8 @@
   "main": "cloudflare/staging-worker.mjs",
   "compatibility_date": "2026-12-31",
   "compatibility_flags": ["nodejs_compat"],
-  // Enable the stable route only after the Worker-wide Access policy is verified.
-  "workers_dev": false,
+  // This stable route is protected by the staging Worker-wide Access policy.
+  "workers_dev": true,
   "preview_urls": false,
   "keep_vars": true,
   "assets": {

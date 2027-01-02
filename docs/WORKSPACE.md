@@ -32,7 +32,7 @@ No release action targets or disables a client-owned website. The release record
 
 ## Staging status
 
-Cloudflare staging work is suspended. The full OpenNext application built on Cloudflare, but the integration ran the staging branch as a preview. Subsequent staging pushes did not receive a Cloudflare build report after the dashboard change. The separate staging branch retains its configuration with public and preview routes disabled. The Phase Two schema is installed on the dedicated staging database. There is no verified private URL or hosted authentication test.
+The private [Cloudflare staging URL](STAGING.md) is available for Phase Three behind its Worker-wide Access policy. The dedicated staging database includes both Workspace migrations. Hosted Workspace administrator and client authentication still require account provisioning and verification.
 
 ## Phase Three commissioning
 

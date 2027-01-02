@@ -1,12 +1,11 @@
-import { agencyEmail } from "../../content/agency";
 import { Link } from "../ui";
 
 export function WorkspaceIntro() {
   return <section id="workspace" className="studio-workspace" aria-labelledby="workspace-title">
     <div className="studio-workspace-copy">
       <h2 id="workspace-title">Your project.<br />Always in view.</h2>
-      <p>Bodrock Workspace will bring milestones, deliverable approvals and invoices together in one secure place.</p>
-      <Link href={`mailto:${agencyEmail}?subject=Bodrock%20Workspace`} variant="secondary">Ask about Workspace</Link>
+      <p>Review milestones, approve deliverables and track invoices in one secure place.</p>
+      <Link href="/workspace" variant="secondary">Open Workspace</Link>
     </div>
     <figure className="studio-workspace-figure">
       <figcaption>Workspace concept</figcaption>

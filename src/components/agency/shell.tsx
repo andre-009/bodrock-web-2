@@ -2,19 +2,18 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { Container, Link } from "../ui";
 import { SiteHeader } from "../patterns";
-import { agencyEmail } from "../../content/agency";
 import { ThemeControl } from "../home/theme-control";
 
 const navigation = [
   { label: "Work", href: "/work" },
   { label: "Services", href: "/services" },
-  { label: "AI Lab", href: "/#approach" },
+  { label: "AI Lab", href: "/ai-lab" },
   { label: "About", href: "/about" },
 ];
 const headerNavigation = [...navigation, { label: "Start a project", href: "/brief" }];
 const contactNavigation = [
-  { label: "Email the studio", href: `mailto:${agencyEmail}` },
-  { label: "Client Workspace", href: "/#workspace" },
+  { label: "Contact", href: "/contact" },
+  { label: "Client Workspace", href: "/workspace" },
   { label: "Bodrock Connect", href: "https://bodrock-connect.vercel.app/" },
 ];
 
@@ -25,7 +24,7 @@ export function AgencyShell({ children }: { children: ReactNode }) {
       <Container className="studio-topbar">
         <SiteHeader brand={<Image className="studio-symbol" src="/images/bodrock-symbol.png" width={44} height={44} alt="Bodrock Web Design" />} items={headerNavigation} />
         <div className="studio-header-actions">
-          <Link href="/#workspace" className="studio-workspace-link">
+          <Link href="/workspace" className="studio-workspace-link">
             <span className="studio-lock" aria-hidden="true" />
             <span>Workspace</span>
           </Link>
@@ -56,7 +55,7 @@ export function AgencyShell({ children }: { children: ReactNode }) {
         </div>
         <div className="studio-footer-base">
           <small>© {new Date().getUTCFullYear()} Bodrock Web Design</small>
-          <Link href="#top">Back to top <span aria-hidden="true">↑</span></Link>
+          <div className="studio-footer-legal"><Link href="/privacy">Privacy</Link><Link href="#top">Back to top</Link></div>
         </div>
       </Container>
     </footer>

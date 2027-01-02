@@ -20,4 +20,6 @@ The mandatory creative-engineering directive establishes BDL 2.0 as the design a
 
 [The repository engineering contract](../AGENTS.md) applies this specification to future work. Accepted ADRs retain their historical context. For design governance, ADR 0005 supersedes the BDL 1.0 policy in ADR 0002. Existing token definitions and primitive implementation decisions remain valid until a scoped implementation changes them through the existing review process.
 
+The [review refinement acceptance matrix](BODROCK-REFINEMENT-ACCEPTANCE.md) records the current corrective sprint and its open checks.
+
 Each implementation PR identifies the affected requirement IDs, applies the relevant BDL patterns and attaches the completed visual QA evidence before requesting approval.

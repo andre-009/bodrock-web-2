@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/ui/arrow";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { AgencyShell } from "../../components/agency/shell";
@@ -22,7 +23,7 @@ export default function Services() {
       <section aria-label="Service packages" className="agency-route-section">
         <Storefront offers={approvedOffers(process.env.BODROCK_SERVICE_OFFERS, process.env.SITE_ENV)} />
       </section>
-      <div className="home-actions"><Link variant="secondary" href="/brief">Discuss a custom project <span aria-hidden="true">↗</span></Link></div>
+      <div className="home-actions"><Link variant="secondary" href="/brief">Discuss a custom project <Arrow direction="external" /></Link></div>
     </Container>
   </AgencyShell>;
 }

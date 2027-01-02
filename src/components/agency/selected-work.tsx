@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/ui/arrow";
 import Image from "next/image";
 import { Link } from "../ui";
 import { projects } from "../../content/agency";
@@ -12,7 +13,7 @@ export function SelectedWork() {
   return <section id="work" className="studio-work" aria-labelledby="work-title">
     <div className="studio-section-heading">
       <h2 id="work-title">Selected work</h2>
-      <Link href="/work">View all work <span aria-hidden="true">→</span></Link>
+      <Link href="/work">View all work <Arrow /></Link>
     </div>
     <ul className="studio-projects">
       {featured.map(({ slug, image }) => {
@@ -22,7 +23,7 @@ export function SelectedWork() {
             <div className="studio-project-art">
               <Image src={image} fill alt="" sizes="(min-width: 48rem) 30vw, 90vw" />
             </div>
-            <span className="studio-project-title">{project.name} <span aria-hidden="true">↗</span></span>
+            <span className="studio-project-title">{project.name} <Arrow direction="external" /></span>
           </Link>
         </li>;
       })}

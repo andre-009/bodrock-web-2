@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/ui/arrow";
 import type { Metadata } from "next";
 import { AgencyShell } from "../../components/agency/shell";
 import { BriefForm } from "../../components/home/brief-form";
@@ -13,7 +14,7 @@ export default async function Brief({ searchParams }: { searchParams: Promise<{ 
 
   return <AgencyShell>
     <Container className="home-brief">
-      <Link href="/#contact">← Back to Bodrock</Link>
+      <Link href="/"><Arrow direction="left" /> Back to Bodrock</Link>
       <section aria-labelledby="brief-title" className="home-brief-layout">
         <div>
           <p className="home-overline"><span>Project brief</span></p>

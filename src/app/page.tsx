@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/ui/arrow";
 import Image from "next/image";
 import { AgencyShell } from "../components/agency/shell";
 import { SelectedWork } from "../components/agency/selected-work";
@@ -12,10 +13,10 @@ export default function Home() {
       <section className="studio-hero" aria-labelledby="hero-title">
         <div className="studio-hero-copy">
           <h1 id="hero-title">Make the complex work beautifully.</h1>
-          <p>Software engineering. Intelligent automation. Exceptional digital experiences.</p>
+          <p>We engineer software, digital products and intelligent automation for businesses.</p>
           <div className="studio-actions">
-            <Link variant="primary" href="/brief">Start a project <span aria-hidden="true">→</span></Link>
-            <Link variant="secondary" href="#work">Explore our work</Link>
+            <Link variant="primary" href="/brief">Start a project <Arrow /></Link>
+            <Link variant="secondary" href="/work">Explore our work</Link>
           </div>
         </div>
         <div className="studio-hero-art">
@@ -24,6 +25,7 @@ export default function Home() {
       </section>
       <section id="approach" className="studio-lab" aria-labelledby="lab-title">
         <WorkflowLab />
+        <div className="home-actions"><Link href="/ai-lab">Explore AI Lab</Link></div>
       </section>
       <SelectedWork />
       <WorkspaceIntro />
@@ -32,7 +34,7 @@ export default function Home() {
           <h2 id="contact-title">Ready to build together?</h2>
           <p>Tell us about your goals and we’ll be in touch.</p>
         </div>
-        <Link variant="primary" href="/brief">Start a project <span aria-hidden="true">→</span></Link>
+        <Link variant="primary" href="/brief">Start a project <Arrow /></Link>
       </section>
     </Container>
   </AgencyShell>;

@@ -1,9 +1,11 @@
+import { Arrow } from "@/components/ui/arrow";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { AgencyShell } from "../../../components/agency/shell";
 import { Container, Link, Surface } from "../../../components/ui";
-import { services } from "../../../content/agency";
+import { serviceDetails } from "../../../content/service-details";
+import { services, projects } from "../../../content/agency";
 import { approvedOffers } from "../../../lib/service-offers";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -22,16 +24,24 @@ export default async function ServicePage({ params }: Props) {
   const { slug } = await params;
   const service = services.find(item => item.id === slug);
   if (!service) notFound();
+  const detail = serviceDetails[service.id];
+  const example = projects.find(project => project.slug === detail.example);
   const offer = approvedOffers(process.env.BODROCK_SERVICE_OFFERS, process.env.SITE_ENV)[service.id];
 
   return <AgencyShell>
     <Container>
       <header className="agency-page-intro">
-        <Link href="/services">← All services</Link>
+        <Link href="/services"><Arrow direction="left" /> All services</Link>
         <p className="home-overline"><span>{service.category}</span></p>
         <h1>{service.name}</h1>
         <p className="home-lead">{service.description}</p>
       </header>
+      <section className="agency-page-intro" aria-labelledby="service-approach-title">
+        <h2 id="service-approach-title">How we approach the work</h2>
+        <p>{detail.problem}</p><p>{detail.approach}</p>
+        <p>{detail.tools}</p>
+        {example && <Link href={`/work/${example.slug}`}>View the {example.name} case study</Link>}
+      </section>
       <section className="agency-detail" aria-labelledby="scope-title">
         <Surface className="agency-detail-scope">
           <h2 id="scope-title">What’s included</h2>
@@ -41,7 +51,7 @@ export default async function ServicePage({ params }: Props) {
           <h2>{offer?.price ?? "Request a quote"}</h2>
           <p>{offer ? "Review the amount and payment details on the hosted checkout page." : "Tell us what you need so we can confirm the scope and pricing with you."}</p>
           <div className="home-actions"><Link variant="primary" href={offer?.checkoutUrl ?? "/brief?service=" + service.id}>
-            {offer ? "Continue to checkout" : "Prepare a brief"} <span aria-hidden="true">↗</span>
+            {offer ? "Continue to checkout" : "Start a project"} <Arrow direction="external" />
           </Link></div>
         </Surface>
       </section>
@@ -54,7 +64,7 @@ export default async function ServicePage({ params }: Props) {
         <Image src="/images/automation-workflow.webp" width={1599} height={909}
           alt="n8n workflow connecting an enquiry intake, AI qualification, CRM storage and follow-up"
           sizes="(min-width: 1024px) 75vw, 94vw" />
-        <div className="home-actions"><Link variant="secondary" href="/#approach">Try an interactive sample <span aria-hidden="true">↗</span></Link></div>
+        <div className="home-actions"><Link variant="secondary" href="/ai-lab">Try an interactive sample <Arrow direction="external" /></Link></div>
       </section>}
     </Container>
   </AgencyShell>;

@@ -9,8 +9,11 @@ import "./agency.css";
 const indexingEnabled = process.env.SITE_ENV === "production" && process.env.ALLOW_INDEXING === "true";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://bodrockwebdesign.com"),
+  icons: { icon: "/images/bodrock-symbol.png", apple: "/images/bodrock-symbol.png" },
+  openGraph: { siteName: "Bodrock Web Design", images: [{ url: "/images/studio-glass.webp", alt: "Bodrock glass-inspired artwork" }] },
   title: { default: "Bodrock Web Design", template: "%s | Bodrock Web Design" },
-  description: "Bodrock Web Design builds websites, online shops and workflow automations for businesses. Explore services and selected work.",
+  description: "Bodrock Web Design engineers software, digital products and intelligent automation for businesses. Explore services and selected work.",
   robots: { index: indexingEnabled, follow: indexingEnabled, googleBot: { index: indexingEnabled, follow: indexingEnabled } },
 };
 

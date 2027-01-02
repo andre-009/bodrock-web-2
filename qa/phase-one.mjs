@@ -66,6 +66,9 @@ async function exerciseRoutes(page) {
     ["/services", /find the right\s+starting point/i],
     ["/work", /in use\.\s+out in the world/i],
     ["/about", /about bodrock/i],
+    ["/ai-lab", /ai lab/i],
+    ["/contact", /contact bodrock/i],
+    ["/privacy", /privacy/i],
     ["/work/bodrock-connect", /bodrock connect/i],
     ["/work/inuka-africa", /inuka africa/i],
     ["/work/melanin-circle", /melanin circle/i],
@@ -77,11 +80,25 @@ async function exerciseRoutes(page) {
     assert.match(await page.getByRole("heading", { level: 1 }).innerText(), title);
     await page.goto(base);
   }
+  const detailRoutes = [
+    "/work/hitbay-apparels", "/services/corporate-website", "/services/ecommerce-development",
+    "/services/automation-sprint", "/services/mobile-app", "/services/website-audit",
+    "/services/seo-optimization", "/services/custom-software", "/services/digital-products",
+    "/services/systems-integration", "/services/technical-support",
+  ];
+  for (const path of detailRoutes) {
+    assert.equal((await page.goto(base + path)).status(), 200, path);
+    await page.getByRole("heading", {level:1}).waitFor();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`No overflow on ${path}`);
+  }
+  await page.goto(base);
   await page.getByRole("link", { name: "Explore our work", exact: true }).click();
-  assert.equal(new URL(page.url()).hash, "#work");
-  await page.getByRole("link", { name: "Workspace", exact: true }).click();
-  assert.equal(new URL(page.url()).hash, "#workspace");
-  assert.match(await page.getByRole("link", { name: "Ask about Workspace" }).getAttribute("href"), /^mailto:hello@bodrockwebdesign\.com/);
+  await page.waitForURL("**/work");
+  await page.goto(base);
+  await page.getByRole("link", { name: "Open Workspace", exact: true }).click();
+  await page.waitForURL("**/workspace/login");
+  await page.getByRole("heading", { name: "Sign in to Workspace", exact: true }).waitFor();
+  await page.goto(base);
   await page.locator(".studio-hero").getByRole("link", { name: "Start a project" }).click();
   await page.getByRole("link", { name: "Open email draft" }).waitFor({ state: "hidden" });
   const submit = page.getByRole("button", { name: "Prepare email brief" });

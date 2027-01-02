@@ -16,7 +16,7 @@
   --font-mono: var(--font-brand-mono);
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scrollbar-color: var(--accent-ink) var(--surface); }
 body { background: var(--background); color: var(--foreground); font-family: var(--font-brand-sans); }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {

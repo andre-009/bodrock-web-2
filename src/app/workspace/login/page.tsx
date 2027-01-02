@@ -16,7 +16,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const identity = await workspaceIdentity();
   const notice = (await searchParams).notice;
   if (identity && identity.access !== "none") redirect(workspaceDestination(identity.access));
-  return <AccessPanel title="Sign in to Workspace" description="Access your projects, approvals and invoices.">
+  return <AccessPanel title="Sign in to Workspace" description="Review projects, approve deliverables and manage invoices with your Bodrock Workspace account.">
     {notice && messages[notice] && <p className="workspace-message" role="status">{messages[notice]}</p>}
     {!workspaceConfig() ? <p role="status" className="workspace-message">Workspace authentication is unavailable in this environment.</p>
      : identity ? <form action={signOut}><Button type="submit" variant="secondary">Sign out</Button></form>

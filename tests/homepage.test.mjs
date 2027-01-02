@@ -17,10 +17,12 @@ function compile(file, resolve = require) {
 }
 
 const ui = compile("src/components/ui/index.tsx");
+const arrow = compile("src/components/ui/arrow.tsx");
 const patterns = compile("src/components/patterns/index.tsx", id => id === "../ui" ? ui : require(id));
 const agency = compile("src/content/agency.ts");
 const offers = compile("src/lib/service-offers.ts", id => id === "../content/agency" ? agency : require(id));
 const compiledClient = (name) => compile("src/components/home/" + name + ".tsx", id => {
+  if (id === "@/components/ui/arrow") return arrow;
   if (id === "../ui") return ui;
   if (id === "../patterns") return patterns;
   if (id === "../../content/agency") return agency;
@@ -28,6 +30,7 @@ const compiledClient = (name) => compile("src/components/home/" + name + ".tsx",
 });
 const fakeImage = { default: ({ alt }) => React.createElement("span", { alt }) };
 const shell = compile("src/components/agency/shell.tsx", id => {
+  if (id === "@/components/ui/arrow") return arrow;
   if (id === "../ui") return ui;
   if (id === "../patterns") return patterns;
   if (id === "../home/theme-control") return compiledClient("theme-control");
@@ -37,10 +40,12 @@ const shell = compile("src/components/agency/shell.tsx", id => {
 const projects = compile("src/components/agency/projects.tsx", id => {
   if (id === "next/image") return fakeImage;
   if (id === "../../content/agency") return agency;
+  if (id === "@/components/ui/arrow") return arrow;
   if (id === "../ui") return ui;
   return require(id);
 });
 const appModules = id => {
+  if (id === "@/components/ui/arrow") return arrow;
   if (id === "next/image") return fakeImage;
   if (id.endsWith("/ui")) return ui;
   if (id.endsWith("/agency/shell")) return shell;
@@ -63,11 +68,14 @@ test("homepage presents the workflow lab, project proof and dedicated service ro
   assert.match(html, /alt="Bodrock Web Design"/);
   assert.match(html, /href="\/work\/melanin-circle"/);
   assert.match(html, /href="https:\/\/bodrock-connect\.vercel\.app\/"/);
-  assert.match(html, /mailto:hello@bodrockwebdesign\.com/);
+  assert.match(html, /href="\/contact"/);
+  assert.match(html, /href="\/ai-lab"/);
+  assert.match(html, /href="\/privacy"/);
   assert.match(html, /Run sample/);
   assert.match(html, /Simulated AI workflow\. No messages or records are created/);
   assert.match(html, /Workspace concept/);
-  assert.match(html, /Ask about Workspace/);
+  assert.match(html, /Open Workspace/);
+  assert.match(html, /href="\/workspace"/);
   assert.match(html, /href="\/work\/inuka-africa"/);
   assert.match(html, /href="\/about"/);
   assert.match(html, /href="\/brief"/);
@@ -77,9 +85,9 @@ test("homepage presents the workflow lab, project proof and dedicated service ro
   }
 });
 
-test("services page presents all six packages and defaults to quote requests", () => {
+test("services page presents the approved service catalogue and defaults to quote requests", () => {
   const html = renderToStaticMarkup(React.createElement(servicesPage.default));
-  assert.equal(agency.services.length, 6);
+  assert.equal(agency.services.length, 10);
   assert.match(html, /Custom quote/);
   assert.match(html, /aria-label="Service packages"/);
   for (const { name } of agency.services) assert.ok(html.includes(name.replaceAll("&", "&amp;")));

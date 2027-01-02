@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/arrow";
 import { useEffect, useState } from "react";
 import { Button } from "../ui";
 import { Select } from "../patterns";
@@ -70,7 +71,7 @@ export function WorkflowLab() {
         <Button variant={phase === "staged" ? "secondary" : "primary"} onClick={advance} aria-disabled={running || undefined}>
           {running && <span className="bdl-spinner" aria-hidden="true" />}
           {action}
-          {(phase === "ready" || phase === "review") && <> <span aria-hidden="true">→</span></>}
+          {(phase === "ready" || phase === "review") && <> <Arrow /></>}
         </Button>
       </div>
     </div>

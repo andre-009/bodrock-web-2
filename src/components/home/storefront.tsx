@@ -1,11 +1,12 @@
 "use client";
 
+import { Arrow } from "@/components/ui/arrow";
 import { useRef, useState } from "react";
 import { services, type Service, type Offers } from "../../content/agency";
 import { Dialog } from "../patterns";
 import { Button, Grid, Icon, Link, Surface } from "../ui";
 
-const categories = ["All services", "Web & SEO", "Commerce", "Automation", "Mobile apps"] as const;
+const categories = ["All services", "Web & SEO", "Commerce", "Automation", "Mobile apps", "Software", "Support"] as const;
 type Category = (typeof categories)[number];
 
 function ServiceIcon({ symbol }: { symbol: Service["symbol"] }) {
@@ -49,7 +50,7 @@ export function Storefront({ offers }: { offers: Offers }) {
           <Button variant="secondary" aria-haspopup="dialog" aria-label={"View package: " + service.name} onClick={event => {
             trigger.current = event.currentTarget;
             setSelected(service);
-          }}>View package <span aria-hidden="true">↗</span></Button>
+          }}>View package <Arrow direction="external" /></Button>
         </div>
       </Surface>)}
     </Grid>
@@ -60,8 +61,8 @@ export function Storefront({ offers }: { offers: Offers }) {
         {selection && <p className="home-dialog-price">{selection.price}</p>}
         <div className="home-actions">
           {selection
-            ? <Link variant="primary" href={selection.checkoutUrl}>Continue to checkout <span aria-hidden="true">↗</span></Link>
-            : <Link variant="primary" href={"/brief?service=" + selected.id}>Request a quote <span aria-hidden="true">↗</span></Link>}
+            ? <Link variant="primary" href={selection.checkoutUrl}>Continue to checkout <Arrow direction="external" /></Link>
+            : <Link variant="primary" href={"/brief?service=" + selected.id}>Request a quote <Arrow direction="external" /></Link>}
           <Link variant="ghost" href={"/services/" + selected.id}>Service details</Link>
         </div>
       </>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/arrow";
 import { useState, type FormEvent } from "react";
 import { agencyEmail, services, type ServiceId } from "../../content/agency";
 import { FormField, Select, TextArea } from "../patterns";
@@ -42,7 +43,7 @@ export function BriefForm({ initialService }: { initialService?: ServiceId }) {
       <FormField id="brief-project" label="Tell us about your project" hint="Include your goals and any timeline you are working toward.">
         <TextArea id="brief-project" name="project" rows={5} maxLength={1600} required aria-describedby="brief-project-hint" />
       </FormField>
-      <div className="home-actions"><Button type="submit">Prepare email brief <span aria-hidden="true">↗</span></Button>
+      <div className="home-actions"><Button type="submit">Prepare email brief <Arrow direction="external" /></Button>
         {draft && <Link variant="secondary" href={draft}>Open email draft</Link>}
       </div>
     </form>

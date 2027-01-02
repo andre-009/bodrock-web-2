@@ -49,6 +49,38 @@ export const services = [
     includes: ["Technical search review", "On-page structure and metadata", "Search visibility recommendations"],
     symbol: "search",
   },
+  {
+    id: "custom-software",
+    category: "Software",
+    name: "Custom Software Engineering",
+    description: "Build applications and internal tools around the work your team needs to do.",
+    includes: ["Requirements and architecture", "Application development and testing", "Documentation and handover"],
+    symbol: "window",
+  },
+  {
+    id: "digital-products",
+    category: "Software",
+    name: "Digital Product Development",
+    description: "Take a product idea from the first usable prototype to an application customers can use.",
+    includes: ["Product discovery", "Prototype and first release", "Release and iteration plan"],
+    symbol: "window",
+  },
+  {
+    id: "systems-integration",
+    category: "Automation",
+    name: "Systems Integration",
+    description: "Connect business tools so approved records move reliably and your team can handle exceptions.",
+    includes: ["Data mapping and integration design", "API or webhook implementation", "Monitoring and recovery guidance"],
+    symbol: "flow",
+  },
+  {
+    id: "technical-support",
+    category: "Support",
+    name: "Ongoing Technical Support",
+    description: "Keep your software dependable after launch with a maintenance plan matched to the system.",
+    includes: ["Application and dependency review", "Agreed maintenance schedule", "Issue triage and change records"],
+    symbol: "audit",
+  },
 ] as const;
 
 export type Service = (typeof services)[number];

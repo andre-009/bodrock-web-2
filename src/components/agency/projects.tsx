@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/ui/arrow";
 import Image from "next/image";
 import { projects } from "../../content/agency";
 import { Grid, Link } from "../ui";
@@ -12,7 +13,7 @@ export function Projects() {
         <p>{feature.description}</p>
         <ul className="agency-feature-highlights">{feature.highlights.map(item => <li key={item}>{item}</li>)}</ul>
         <div className="home-actions">
-          <Link variant="secondary" href={"/work/" + feature.slug}>Explore the project <span aria-hidden="true">↗</span></Link>
+          <Link variant="secondary" href={"/work/" + feature.slug}>Explore the project <Arrow direction="external" /></Link>
           <Link variant="ghost" href={feature.href}>Open live site</Link>
         </div>
       </div>
@@ -26,7 +27,7 @@ export function Projects() {
         <p className="home-meta">{project.category}</p>
         <h3>{project.name}</h3>
         <p>{project.description}</p>
-        <Link href={"/work/" + project.slug} aria-label={"Explore " + project.name}>Explore project <span aria-hidden="true">↗</span></Link>
+        <Link href={"/work/" + project.slug} aria-label={"Explore " + project.name}>Explore project <Arrow direction="external" /></Link>
       </article>)}
     </Grid>
   </>;

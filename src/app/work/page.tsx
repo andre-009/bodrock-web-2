@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/ui/arrow";
 import type { Metadata } from "next";
 import { AgencyShell } from "../../components/agency/shell";
 import { Projects } from "../../components/agency/projects";
@@ -14,7 +15,7 @@ export default function Work() {
         <p className="home-lead">Explore Bodrock’s own networking platform and client websites, then open the live projects.</p>
       </header>
       <section aria-label="Projects" className="agency-route-section"><Projects /></section>
-      <div className="home-actions"><Link variant="secondary" href="/brief">Discuss your project <span aria-hidden="true">↗</span></Link></div>
+      <div className="home-actions"><Link variant="secondary" href="/brief">Discuss your project <Arrow direction="external" /></Link></div>
     </Container>
   </AgencyShell>;
 }

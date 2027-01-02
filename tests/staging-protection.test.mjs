@@ -75,8 +75,10 @@ test("the deployed app and its assets must all require Access sign-in", async ()
     visited.push(new URL(url).pathname);
     return challenge();
   });
-  assert.equal(visited.length, 6);
-  assert.ok(visited.includes("/images/bodrock-symbol.png"));
+  assert.deepEqual(visited.sort(), [
+    "/", "/images/bodrock-symbol.png", "/workspace/account/status", "/workspace/admin", "/workspace/client",
+    "/workspace/documents/00000000-0000-4000-8000-000000000000", "/workspace/login", "/workspace/register", "/workspace/verify",
+  ]);
   await assert.rejects(verifyAnonymous(origin, team, async url =>
     url.endsWith("/workspace/client") ? new Response(null) : challenge()), /workspace\/client/);
 });

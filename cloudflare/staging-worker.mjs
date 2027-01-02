@@ -3,7 +3,7 @@ import { isStagingOwner } from "./staging-access.mjs";
 
 export default {
   async fetch(request, env, context) {
-    if (!await isStagingOwner(request, env, context)) {
+    if (!await isStagingOwner(request, env)) {
       return new Response("Access required", {
         status: 403,
         headers: {

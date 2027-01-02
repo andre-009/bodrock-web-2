@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { generateKeyPair, SignJWT } from "jose";
 import { assertOwnerPolicy, verifiedStagingOrigin, verifyAnonymous } from "../scripts/check-staging-protection.mjs";
 import { isStagingOwner } from "../cloudflare/staging-access.mjs";
 
@@ -10,20 +11,32 @@ const secondEmail = "also-owner@example.invalid";
 const ownerEmails = [ownerEmail, secondEmail].join(",");
 const workerId = "test-worker";
 
-test("only a native Access identity for the owner can reach the app on its stable origin", async () => {
-  const request = new Request(origin, { headers: { "Cf-Access-Authenticated-User-Email": ownerEmail } });
-  const env = { BODROCK_STAGING_OWNER_EMAILS: ownerEmails, WORKSPACE_SITE_URL: origin };
-  const access = email => ({ access: { getIdentity: async () => ({ email }) } });
-
-  assert.equal(await isStagingOwner(request, env, {}), false);
-  assert.equal(await isStagingOwner(request, {}, access(ownerEmail)), false);
-  assert.equal(await isStagingOwner(request, env, access("other@example.invalid")), false);
-  assert.equal(await isStagingOwner(new Request("https://preview.example.workers.dev"), env, access(ownerEmail)), false);
-  assert.equal(await isStagingOwner(request, env, access(ownerEmail)), true);
-  assert.equal(await isStagingOwner(request, env, access(secondEmail.toUpperCase())), true);
+test("only a signed Cloudflare application token from an approved owner opens staging", async () => {
+  const issuer = "https://" + team;
+  const audience = "a".repeat(64);
+  const { publicKey, privateKey } = await generateKeyPair("RS256");
+  const { privateKey: wrongKey } = await generateKeyPair("RS256");
+  const env = { BODROCK_STAGING_OWNER_EMAILS: ownerEmails, WORKSPACE_SITE_URL: origin,
+    BODROCK_ACCESS_ISSUER: issuer, BODROCK_ACCESS_AUDIENCE: audience };
+  const verify = (request, overrides = {}) =>
+    isStagingOwner(request, { ...env, ...overrides }, () => publicKey);
+  const signed = (email, { aud = audience, iss = issuer, key = privateKey, expires = "5m", type = "app" } = {}) =>
+    new SignJWT({ email, type }).setProtectedHeader({ alg: "RS256" }).setIssuer(iss).setAudience(aud)
+      .setSubject("reviewer").setIssuedAt().setExpirationTime(expires).sign(key);
+  const request = (token, url = origin) =>
+    new Request(url, { headers: { "Cf-Access-Jwt-Assertion": token } });
+  const first = await signed(ownerEmail);
+  assert.equal(await verify(request(first)), true);
+  assert.equal(await verify(request(await signed(secondEmail.toUpperCase()))), true);
+  assert.equal(await verify(new Request(origin, { headers: { Cookie: `CF_Authorization=${first}` } })), true);
+  assert.equal(await verify(new Request(origin, { headers: { "Cf-Access-Authenticated-User-Email": ownerEmail } })), false);
+  assert.equal(await verify(request(first,"https://preview.example.workers.dev")), false);
+  assert.equal(await verify(request(await signed("other@example.invalid"))), false);
+  for (const options of [{aud:"wrong"},{iss:"https://other.cloudflareaccess.com"},{key:wrongKey},{expires:"-1m"},{type:"meta"}]) {
+    assert.equal(await verify(request(await signed(ownerEmail, options))), false);
+  }
   for (const value of [ownerEmail, `${ownerEmail},${ownerEmail}`, `${ownerEmails},extra@example.invalid`]) {
-    const invalid = { ...env, BODROCK_STAGING_OWNER_EMAILS: value };
-    assert.equal(await isStagingOwner(request, invalid, access(ownerEmail)), false);
+    assert.equal(await verify(request(first), { BODROCK_STAGING_OWNER_EMAILS:value }), false);
   }
 });
 

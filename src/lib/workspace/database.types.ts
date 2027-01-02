@@ -10,6 +10,9 @@ export type Database = {
           signed_at: string | null;
           created_at: string;
           updated_at: string;
+          terms: string | null;
+          signed_by: string | null;
+          signer_name: string | null;
         };
         Insert: {
           id?: string;
@@ -18,6 +21,9 @@ export type Database = {
           signed_at?: string | null;
           created_at?: string;
           updated_at?: string;
+          terms?: string | null;
+          signed_by?: string | null;
+          signer_name?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["agreements"]["Insert"]>;
         Relationships: [];
@@ -78,6 +84,11 @@ export type Database = {
           state: string;
           created_at: string;
           updated_at: string;
+          quote_minor: number | null;
+          quote_due_on: string | null;
+          quoted_at: string | null;
+          accepted_at: string | null;
+          accepted_by: string | null;
         };
         Insert: {
           id?: string;
@@ -88,6 +99,11 @@ export type Database = {
           state?: string;
           created_at?: string;
           updated_at?: string;
+          quote_minor?: number | null;
+          quote_due_on?: string | null;
+          quoted_at?: string | null;
+          accepted_at?: string | null;
+          accepted_by?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["change_requests"]["Insert"]>;
         Relationships: [];
@@ -99,6 +115,7 @@ export type Database = {
           title: string;
           object_name: string;
           created_at: string;
+          handover_only: boolean;
         };
         Insert: {
           id?: string;
@@ -106,6 +123,7 @@ export type Database = {
           title: string;
           object_name: string;
           created_at?: string;
+          handover_only?: boolean;
         };
         Update: Partial<Database["public"]["Tables"]["documents"]["Insert"]>;
         Relationships: [];
@@ -121,6 +139,8 @@ export type Database = {
           amount_minor: number;
           due_on: string;
           created_at: string;
+          milestone_id: string | null;
+          change_id: string | null;
         };
         Insert: {
           id?: string;
@@ -132,6 +152,8 @@ export type Database = {
           amount_minor: number;
           due_on: string;
           created_at?: string;
+          milestone_id?: string | null;
+          change_id?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["invoices"]["Insert"]>;
         Relationships: [];
@@ -204,6 +226,7 @@ export type Database = {
           title: string;
           read_at: string | null;
           created_at: string;
+          reminder_key: string | null;
         };
         Insert: {
           id?: string;
@@ -212,6 +235,7 @@ export type Database = {
           title: string;
           read_at?: string | null;
           created_at?: string;
+          reminder_key?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["notifications"]["Insert"]>;
         Relationships: [];
@@ -246,6 +270,7 @@ export type Database = {
           state: string;
           verified_at: string;
           created_at: string;
+          refunded_minor: number;
         };
         Insert: {
           id?: string;
@@ -258,6 +283,7 @@ export type Database = {
           state: string;
           verified_at: string;
           created_at?: string;
+          refunded_minor?: number;
         };
         Update: Partial<Database["public"]["Tables"]["payments"]["Insert"]>;
         Relationships: [];
@@ -278,6 +304,28 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["profiles"]["Insert"]>;
         Relationships: [];
       };
+      project_pauses: {
+        Row: {
+          id: string;
+          project_id: string;
+          reason: string;
+          started_at: string;
+          started_by: string;
+          ended_at: string | null;
+          ended_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          project_id: string;
+          reason: string;
+          started_at?: string;
+          started_by: string;
+          ended_at?: string | null;
+          ended_by?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["project_pauses"]["Insert"]>;
+        Relationships: [];
+      };
       projects: {
         Row: {
           id: string;
@@ -289,6 +337,8 @@ export type Database = {
           is_test: boolean;
           created_at: string;
           updated_at: string;
+          deadline: string | null;
+          feedback_due_on: string | null;
         };
         Insert: {
           id?: string;
@@ -300,6 +350,8 @@ export type Database = {
           is_test?: boolean;
           created_at?: string;
           updated_at?: string;
+          deadline?: string | null;
+          feedback_due_on?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["projects"]["Insert"]>;
         Relationships: [];
@@ -333,6 +385,14 @@ export type Database = {
       workspace_release_checklist: { Args: { project: string }; Returns: { agreement: boolean; deposit: boolean; milestones: boolean; acceptance: boolean; final_payment: boolean }[] };
       approve_workspace_deliverable: { Args: { approval_id: string }; Returns: undefined };
       authorize_workspace_release: { Args: { project: string }; Returns: undefined };
+      sign_workspace_agreement: { Args: { agreement: string; signer: string }; Returns: undefined };
+      set_workspace_pause: { Args: { project: string; reason: string | null }; Returns: undefined };
+      quote_workspace_change: { Args: { request_id: string; amount: number; due: string }; Returns: undefined };
+      accept_workspace_change: { Args: { request_id: string; expected_quote: number; expected_due: string }; Returns: undefined };
+      begin_workspace_checkout: { Args: { invoice: string; gateway: string }; Returns: { attempt: string; total: number; unit: string; checkout_url: string | null; expires_at: number }[] };
+      save_workspace_checkout: { Args: { attempt: string; redirect_url: string }; Returns: undefined };
+      reconcile_workspace_payment: { Args: { gateway: string; event_key: string; kind: string; attempt: string; transaction_id: string; amount: number; unit: string; refunded: number; settled_at: string }; Returns: string };
+      queue_workspace_reminders: { Args: Record<PropertyKey, never>; Returns: number };
     };
   };
 };

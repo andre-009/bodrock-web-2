@@ -104,6 +104,13 @@ try {
   await admin.getByLabel("Milestone title").fill("Discovery and planning");
   await admin.getByRole("button",{name:"Add milestone"}).click();
   await admin.getByText("Discovery and planning",{exact:true}).waitFor();
+  await admin.getByRole("link",{name:"Agreements",exact:true}).click();
+  await admin.locator("summary").filter({hasText:/^Add agreement$/}).click();
+  await admin.getByLabel("Project",{exact:true}).selectOption({label:projectName});
+  await admin.getByLabel("Agreement title").fill("Sample onboarding agreement");
+  await admin.getByLabel("Agreement terms").fill("Bodrock will deliver the agreed sample onboarding portal.");
+  await admin.getByRole("button",{name:"Add agreement"}).click();
+  await admin.getByText("Changes saved.",{exact:true}).waitFor();
   await admin.getByRole("link",{name:"Invoices",exact:true}).click();
   await admin.locator("summary").filter({hasText:/^Create invoice$/}).click();
   await admin.getByLabel("Project",{exact:true}).selectOption({label:projectName});
@@ -130,6 +137,17 @@ try {
   await client.getByRole("heading",{name:projectName}).waitFor();
   await client.getByText("Discovery and planning").waitFor();
   await client.getByText("Awaiting payment",{exact:true}).waitFor();
+  const invoiceUrl=await client.getByRole("link",{name:/QA-.* PDF/}).getAttribute("href");
+  const pdf=await client.request.get(origin+invoiceUrl);
+  assert.equal(pdf.status(),200);
+  assert.match(pdf.headers()["content-type"],/^application\/pdf/);
+  assert.match((await pdf.body()).toString("ascii"),/^%PDF-1\.4[\s\S]*NGN 2500\.00/);
+  assert.ok([307,404].includes((await fetch(origin+invoiceUrl,{redirect:"manual"})).status));
+  await client.locator("summary").filter({hasText:"Sample onboarding agreement"}).click();
+  await client.getByLabel("Your full name").fill("Fictional Client Reviewer");
+  await client.getByLabel("I have read and accept these terms").check();
+  await client.getByRole("button",{name:"Accept agreement"}).click();
+  await client.getByText("Changes saved.",{exact:true}).waitFor();
   await client.reload();
   await client.getByRole("heading",{name:projectName}).waitFor();
   await client.goto(origin+"/workspace/admin");
@@ -144,7 +162,7 @@ try {
   assert.equal(await admin.getByRole("button",{name:"Authorize release"}).isDisabled(),true);
   await visual(admin,new URL(admin.url()).pathname+new URL(admin.url()).search,[320,390,768,1024,1440,1920]);
   await visual(client,"/workspace/client",[320,390,768,1024,1440,1920]);
-  console.log("PASS: genuine Auth password and MFA, invitation and activation, project and invoice persistence, role redirect, release blocked, and responsive axe checks on 24 dashboard renders.");
+  console.log("PASS: genuine Auth password and MFA, invitation and activation, digital agreement acceptance, protected invoice PDF, project and invoice persistence, role redirect, release blocked, and responsive axe checks on 24 dashboard renders.");
 } finally {
   await browser.close();
 }

@@ -36,6 +36,14 @@ if (process.argv.includes("--types")) {
       "      workspace_release_checklist: { Args: { project: string }; Returns: { agreement: boolean; deposit: boolean; milestones: boolean; acceptance: boolean; final_payment: boolean }[] };",
       "      approve_workspace_deliverable: { Args: { approval_id: string }; Returns: undefined };",
       "      authorize_workspace_release: { Args: { project: string }; Returns: undefined };",
+      "      sign_workspace_agreement: { Args: { agreement: string; signer: string }; Returns: undefined };",
+      "      set_workspace_pause: { Args: { project: string; reason: string | null }; Returns: undefined };",
+      "      quote_workspace_change: { Args: { request_id: string; amount: number; due: string }; Returns: undefined };",
+      "      accept_workspace_change: { Args: { request_id: string; expected_quote: number; expected_due: string }; Returns: undefined };",
+      "      begin_workspace_checkout: { Args: { invoice: string; gateway: string }; Returns: { attempt: string; total: number; unit: string; checkout_url: string | null; expires_at: number }[] };",
+      "      save_workspace_checkout: { Args: { attempt: string; redirect_url: string }; Returns: undefined };",
+      "      reconcile_workspace_payment: { Args: { gateway: string; event_key: string; kind: string; attempt: string; transaction_id: string; amount: number; unit: string; refunded: number; settled_at: string }; Returns: string };",
+      "      queue_workspace_reminders: { Args: Record<PropertyKey, never>; Returns: number };",
       "    };", "  };", "};", "", 'export type WorkspaceRow<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"];', "");
     await writeFile("src/lib/workspace/database.types.ts", lines.join("\n"));
   } finally { await db.close(); }

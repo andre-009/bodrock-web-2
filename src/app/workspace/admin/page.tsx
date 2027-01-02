@@ -43,14 +43,25 @@ function ProjectEdit({ project, data }: {project:Project;data:WorkspaceData}) {
       <Form task="update-project" section="projects" project={project.id} submit="Save project">
         <Field label="Project name"><Input name="name" defaultValue={project.name} maxLength={140} required /></Field>
         <Field label="Description"><TextArea name="description" defaultValue={project.description} maxLength={3000} /></Field>
+        <Field label="Project deadline"><Input name="deadline" type="date" defaultValue={project.deadline ?? ""} /></Field>
+        <Field label="Client feedback deadline"><Input name="feedbackDue" type="date" defaultValue={project.feedback_due_on ?? ""} /></Field>
         <Field label="Project status"><Select name="state" defaultValue={project.state}>{projectStates.map(state=><option key={state}>{state}</option>)}</Select></Field>
       </Form>
+    </Panel>
+    <Panel title="Project pauses">
+      <Table columns={["Reason","Started","Resumed"]} empty="No project pauses recorded." rows={data.pauses.filter(row=>row.project_id===project.id).map(row=>[row.reason,dateLabel(row.started_at),row.ended_at ? dateLabel(row.ended_at) : "Paused"])} />
+      {data.pauses.some(row=>row.project_id===project.id && !row.ended_at)
+        ? <Form task="resume" section="projects" project={project.id} submit="Resume project" />
+        : <Details title="Pause this project"><Form task="pause" section="projects" project={project.id} submit="Record pause">
+          <Field label="Reason for pause"><TextArea name="reason" required maxLength={3000} /></Field>
+        </Form></Details>}
+      <p><Link href={`/workspace/reports/${project.id}`}>Download project closeout report</Link></p>
     </Panel>
     <Panel title="Milestones">
       <Table columns={["Milestone","Due","Update status"]} empty="No milestones added." rows={milestones.map(row=>[
         row.title,dateLabel(row.due_on),
         <Form key={row.id} task="milestone-update" section="projects" project={project.id} submit="Update">
-          <input type="hidden" name="id" value={row.id} /><Field label={`Status for ${row.title}`}><Select name="state" defaultValue={row.state}>{["planned","active","ready","complete"].map(state=><option key={state}>{state}</option>)}</Select></Field>
+          <input type="hidden" name="id" value={row.id} /><Field label="Milestone due date"><Input name="date" type="date" defaultValue={row.due_on ?? ""}/></Field><Field label={`Status for ${row.title}`}><Select name="state" defaultValue={row.state}>{["planned","active","ready","complete"].map(state=><option key={state}>{state}</option>)}</Select></Field>
         </Form>,
       ])} />
       <Details title="Add milestone"><Form task="milestone" section="projects" project={project.id} submit="Add milestone">
@@ -59,14 +70,23 @@ function ProjectEdit({ project, data }: {project:Project;data:WorkspaceData}) {
       </Form></Details>
     </Panel>
     <Panel title="Deliverables and documents">
-      <Table columns={["Document","File"]} empty="No documents shared." rows={data.documents.filter(row=>row.project_id===project.id).map(row=>[row.title,<Link key={row.id} href={`/workspace/documents/${row.id}`}>Download {row.title}</Link>])} />
+      <Table columns={["Document","File"]} empty="No documents shared." rows={data.documents.filter(row=>row.project_id===project.id).map(row=>[row.handover_only ? row.title + " (handover only)" : row.title,<Link key={row.id} href={`/workspace/documents/${row.id}`}>Download {row.title}</Link>])} />
       <Details title="Share a document"><Form task="document" section="projects" project={project.id} submit="Upload document">
         <Field label="Document title"><Input name="title" maxLength={180} required /></Field>
+        <Field label="Release this file only after authorized handover"><input name="handover" type="checkbox" /></Field>
         <Field label="PDF, PNG, JPEG or text file up to 1 MB"><Input name="file" type="file" accept="application/pdf,image/png,image/jpeg,text/plain" required /></Field>
       </Form></Details>
     </Panel>
     <Panel title="Client feedback and changes">
-      <Table columns={["Type","Message","Status"]} empty="No feedback or changes received." rows={data.changes.filter(row=>row.project_id===project.id).map(row=>[label(row.kind),row.body,label(row.state)])} />
+      <Table columns={["Type","Message","Status","Action"]} empty="No feedback or changes received." rows={data.changes.filter(row=>row.project_id===project.id).map(row=>[label(row.kind),row.body,
+        row.accepted_at ? "Quote accepted" : row.quote_minor ? `Quoted ${money(row.quote_minor,project.currency)}` : label(row.state),
+        row.state==="closed" ? "Closed" : <Details key={row.id} title="Manage request">
+          {row.kind==="change" && <Form task="quote-change" section="projects" project={project.id} submit="Send quote">
+            <input type="hidden" name="id" value={row.id} /><Field label="Additional charge"><Input name="amount" inputMode="decimal" required /></Field>
+            <Field label="Additional invoice due date"><Input name="date" type="date" required /></Field>
+          </Form>}
+          <Form task="close-change" section="projects" project={project.id} submit="Close request"><input type="hidden" name="id" value={row.id}/></Form>
+        </Details>])} />
     </Panel>
   </>;
 }
@@ -78,7 +98,7 @@ function AdminOverview({ data, flags, project, checks }: {data:WorkspaceData;fla
   const year = Number(month.slice(0,4)); const monthIndex = Number(month.slice(5))-1;
   const period = Array.from({length:6},(_,index)=>new Date(Date.UTC(year,monthIndex-5+index,1)).toISOString().slice(0,7));
   const payments = data.payments.filter(row=>row.currency===selectedCurrency && row.state==="verified");
-  const series = period.map(value=>({ value, amount:payments.reduce((sum,payment)=>sum + (payment.verified_at.startsWith(value) ? payment.amount_minor : 0),0) }));
+  const series = period.map(value=>({ value, amount:payments.reduce((sum,payment)=>sum + (payment.verified_at.startsWith(value) ? payment.amount_minor-payment.refunded_minor : 0),0) }));
   const scale = Math.max(1,...series.map(item=>item.amount));
   const currencyInvoices = data.invoices.filter(row=>row.currency===selectedCurrency);
   const outstanding = currencyInvoices.reduce((sum,row)=>sum+invoiceBalance(row,data.payments),0);
@@ -185,19 +205,37 @@ function AdminSection({ section,data,project,activity }: {section:Section;data:W
     <Details title="Add lead"><Form task="lead" section={section} submit="Create lead"><Field label="Name"><Input name="name" required maxLength={120}/></Field><Field label="Email"><Input name="email" type="email" required maxLength={254}/></Field><Field label="Notes"><TextArea name="note" maxLength={3000}/></Field></Form></Details>
   </Panel></>;
   if (section==="agreements") return <><h1>Agreements</h1><Panel title="Agreement register">
-    <Table columns={["Agreement","Project","Signed"]} empty="No agreements recorded." rows={data.agreements.map(row=>[row.title,projectName(row.project_id),row.signed_at ? dateLabel(row.signed_at) :
-      <Form key={row.id} task="agreement-signed" section={section} submit="Record signed agreement"><input type="hidden" name="id" value={row.id} /></Form>])} />
+    <Table columns={["Agreement","Project","Signed"]} empty="No agreements recorded." rows={data.agreements.map(row=>[row.title,projectName(row.project_id),row.signed_at ? `${row.signer_name ?? "Previously recorded"} · ${dateLabel(row.signed_at)}` : "Awaiting client acceptance"])} />
     {data.projects.length>0 && <Details title="Add agreement"><Form task="agreement" section={section} submit="Add agreement">
-      <ProjectControl projects={data.projects} /><Field label="Agreement title"><Input name="title" required maxLength={140}/></Field><Field label="Agreement already signed"><input name="signed" type="checkbox"/></Field>
+      <ProjectControl projects={data.projects} /><Field label="Agreement title"><Input name="title" required maxLength={140}/></Field><Field label="Agreement terms"><TextArea name="terms" rows={8} maxLength={12000} required /></Field>
     </Form></Details>}
   </Panel></>;
   if (section==="invoices") return <><h1>Invoices</h1><Panel title="Invoice register">
-    <Table columns={["Reference","Project","Category","Amount","Balance","Due"]} empty="No invoices recorded." rows={data.invoices.map(row=>[row.reference,projectName(row.project_id),label(row.category),money(row.amount_minor,row.currency),money(invoiceBalance(row,data.payments),row.currency),dateLabel(row.due_on)])} />
+    <Table columns={["Reference","Project","Category","Amount","Balance","Due"]} empty="No invoices recorded." rows={data.invoices.map(row=>[<Link key={row.id} href={`/workspace/invoices/${row.id}/pdf`}>{row.reference} PDF</Link>,projectName(row.project_id),label(row.category),money(row.amount_minor,row.currency),money(invoiceBalance(row,data.payments),row.currency),dateLabel(row.due_on)])} />
     {data.projects.length>0 && <Details title="Create invoice"><Form task="invoice" section={section} submit="Create invoice">
-      <ProjectControl projects={data.projects} /><Field label="Invoice reference"><Input name="reference" required maxLength={60}/></Field>
+      <ProjectControl projects={data.projects} /><Field label="Invoice reference (optional)"><Input name="reference" maxLength={60}/></Field>
       <Field label="Invoice category"><Select name="category"><option value="deposit">Deposit</option><option value="milestone">Milestone</option><option value="final">Final</option></Select></Field>
+      <Field label="Milestone for scheduled payment"><Select name="milestone" defaultValue=""><option value="">No linked milestone</option>{data.milestones.map(row=><option key={row.id} value={row.id}>{projectName(row.project_id)} · {row.title}</option>)}</Select></Field>
       <Field label="Amount in project currency"><Input name="amount" inputMode="decimal" required maxLength={15}/></Field><Field label="Due date"><Input name="date" type="date" required /></Field>
     </Form></Details>}
+  </Panel><Panel title="Verified transactions">
+    <Table columns={["Provider","Transaction","Invoice","Verified","Refunded","Settled"]} empty="No verified transactions."
+      rows={data.payments.map(row=>[label(row.provider),row.provider_reference,
+        data.invoices.find(invoice=>invoice.id===row.invoice_id)?.reference ?? "",
+        money(row.amount_minor,row.currency),money(row.refunded_minor,row.currency),dateLabel(row.verified_at)])} />
+  </Panel><Panel title="Financial report">
+    <p><Link href="/workspace/reports/finance">Download financial ledger CSV</Link></p>
+    <Table columns={["Currency","Invoiced","Net collected","Outstanding","Overdue"]} empty="No invoice totals."
+      rows={currencies.filter(currency=>data.invoices.some(row=>row.currency===currency)).map(currency=>{
+        const invoices=data.invoices.filter(row=>row.currency===currency);
+        const total=invoices.reduce((sum,row)=>sum+row.amount_minor,0);
+        const net=data.payments.filter(row=>row.currency===currency && row.state==="verified")
+          .reduce((sum,row)=>sum+row.amount_minor-row.refunded_minor,0);
+        const outstanding=invoices.reduce((sum,row)=>sum+invoiceBalance(row,data.payments),0);
+        const overdue=invoices.filter(row=>row.due_on<new Date().toISOString().slice(0,10))
+          .reduce((sum,row)=>sum+invoiceBalance(row,data.payments),0);
+        return [currency,money(total,currency),money(net,currency),money(outstanding,currency),money(overdue,currency)];
+      })} />
   </Panel></>;
   if (section==="approvals") return <><h1>Approvals</h1><Panel title="Approval register">
     <Table columns={["Request","Project","Type","Status"]} empty="No approvals requested." rows={data.approvals.map(row=>[row.title,projectName(row.project_id),label(row.kind),label(row.state)])} />

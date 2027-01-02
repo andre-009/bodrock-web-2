@@ -18,7 +18,9 @@ export async function proxy(request: NextRequest) {
       },
     });
     const result = await supabase.auth.getUser();
-    if (!result.data.user && /^\/workspace\/(admin|client|documents)(\/|$)/.test(request.nextUrl.pathname)) {
+    const pathname = request.nextUrl.pathname;
+    const requiresSignIn = pathname === "/workspace/account" || /^\/workspace\/(admin|client|documents)(\/|$)/.test(pathname);
+    if (!result.data.user && requiresSignIn) {
       const target = request.nextUrl.clone();
       target.pathname = "/workspace/login";
       target.search = "";
